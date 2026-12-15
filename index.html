@@ -1,0 +1,2265 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#1a0b3d" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a0b3d'/%3E%3Cpath d='M18 8v24a14 14 0 0 0 28 0V8H36v24a4 4 0 0 1-8 0V8Z' fill='%238b5cf6'/%3E%3Cpath d='M18 8h10v11H18z' fill='%23f0abfc'/%3E%3Cpath d='M36 8h10v11H36z' fill='%2367e8f9'/%3E%3C/svg%3E" />
+<title>磁力對決教具</title>
+<script>
+  /* 首繪前先定主題與顯示模式，避免閃一下錯誤配色（預設伊瑟紫＋跟隨系統） */
+  document.documentElement.dataset.theme = "aether";
+  document.documentElement.dataset.mode =
+    window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  /* 主題配色與顯示模式與 J-Pet 同一套：10 套主題 x 深/淺，預設伊瑟紫 */
+  :root {
+    --glass: color-mix(in srgb, var(--accent) 9%, transparent);
+    --glass2: color-mix(in srgb, var(--accent) 16%, transparent);
+    --line: color-mix(in srgb, var(--accent) 30%, transparent);
+    --board-ring: color-mix(in srgb, var(--ink) 16%, transparent);
+    --shadow: 0 18px 44px rgba(2,4,16,.55);
+    color-scheme: dark;
+  }
+  :root[data-mode="light"] {
+    --glass: color-mix(in srgb, #ffffff 58%, transparent);
+    --glass2: color-mix(in srgb, #ffffff 86%, transparent);
+    --line: color-mix(in srgb, var(--accent) 30%, transparent);
+    --board-ring: color-mix(in srgb, var(--ink) 20%, transparent);
+    --shadow: 0 18px 40px rgba(20,24,60,.22);
+    color-scheme: light;
+  }
+  :root[data-theme="aether"] {
+    --ink:#f5efff; --ink-soft:#e9dcff; --muted:#c4a8f2;
+    --bg0:#08031a; --bg1:#1a0b3d; --glow-a:#4c1d95; --glow-b:#2e1065;
+    --board-a:#3b1a7d; --board-b:#22104f; --board-c:#0d0621;
+    --accent:#a78bfa; --btn-a:#8b5cf6; --btn-b:#6d28d9; --bar-b:#f0abfc;
+  }
+  :root[data-theme="classic"] {
+    --ink:#ecfdf5; --ink-soft:#d1fae5; --muted:#8fc7a8;
+    --bg0:#030d09; --bg1:#082418; --glow-a:#14532d; --glow-b:#0b3d2e;
+    --board-a:#0c4a30; --board-b:#07271a; --board-c:#04150e;
+    --accent:#34d399; --btn-a:#059669; --btn-b:#065f46; --bar-b:#6ee7b7;
+  }
+  :root[data-theme="starry"] {
+    --ink:#eef4ff; --ink-soft:#dbeafe; --muted:#93b4e8;
+    --bg0:#030514; --bg1:#0a1233; --glow-a:#1e3a8a; --glow-b:#13245c;
+    --board-a:#12306e; --board-b:#0a1c47; --board-c:#04081f;
+    --accent:#60a5fa; --btn-a:#2563eb; --btn-b:#1e40af; --bar-b:#93c5fd;
+  }
+  :root[data-theme="sand"] {
+    --ink:#fff7e8; --ink-soft:#fdeecd; --muted:#d9bd8f;
+    --bg0:#120c03; --bg1:#2b1d0a; --glow-a:#7c5a1e; --glow-b:#573f14;
+    --board-a:#5c4216; --board-b:#33230c; --board-c:#1a1206;
+    --accent:#e3b959; --btn-a:#a97a28; --btn-b:#7c5518; --bar-b:#f6d488;
+  }
+  :root[data-theme="sakura"] {
+    --ink:#fff0f7; --ink-soft:#fce7f3; --muted:#e8a4c4;
+    --bg0:#18050f; --bg1:#35102a; --glow-a:#6d214f; --glow-b:#4a1236;
+    --board-a:#631c4a; --board-b:#3d1230; --board-c:#200818;
+    --accent:#f472b6; --btn-a:#db2777; --btn-b:#9d174d; --bar-b:#fbcfe8;
+  }
+  :root[data-theme="graphite"] {
+    --ink:#f8fafc; --ink-soft:#e2e8f0; --muted:#a8b0bc;
+    --bg0:#07080a; --bg1:#171a1f; --glow-a:#333a44; --glow-b:#232830;
+    --board-a:#2e353f; --board-b:#1e232a; --board-c:#0b0d10;
+    --accent:#cbd5e1; --btn-a:#64748b; --btn-b:#3f4a57; --bar-b:#cbd5e1;
+  }
+  :root[data-theme="candy"] {
+    --ink:#fff7ed; --ink-soft:#ffe4e6; --muted:#f9a8c4;
+    --bg0:#10061e; --bg1:#251040; --glow-a:#9d2456; --glow-b:#1d4ed8;
+    --board-a:#6d28d9; --board-b:#1e1b4b; --board-c:#180b2b;
+    --accent:#fb7185; --btn-a:#e11d48; --btn-b:#ea580c; --bar-b:#38bdf8;
+  }
+  :root[data-theme="aurora"] {
+    --ink:#ecfeff; --ink-soft:#cffafe; --muted:#8fd8d2;
+    --bg0:#020d14; --bg1:#062633; --glow-a:#0f766e; --glow-b:#3730a3;
+    --board-a:#065f63; --board-b:#031826; --board-c:#03141c;
+    --accent:#2dd4bf; --btn-a:#0e7490; --btn-b:#5b5bd6; --bar-b:#818cf8;
+  }
+  :root[data-theme="cosmos"] {
+    --ink:#f5f5f4; --ink-soft:#e7e5e4; --muted:#a8a29e;
+    --bg0:#030303; --bg1:#0c0c0d; --glow-a:#26262a; --glow-b:#17171a;
+    --board-a:#1a1a1e; --board-b:#101012; --board-c:#050505;
+    --accent:#e7e5e4; --btn-a:#52525b; --btn-b:#27272a; --bar-b:#d6d3d1;
+  }
+  :root[data-theme="dubai"] {
+    --ink:#fffbeb; --ink-soft:#fef3c7; --muted:#d6b25e;
+    --bg0:#060402; --bg1:#171106; --glow-a:#6b4e12; --glow-b:#3f2d08;
+    --board-a:#33240a; --board-b:#1c1406; --board-c:#0a0803;
+    --accent:#d4af37; --btn-a:#9a7209; --btn-b:#6b4e12; --bar-b:#f6e27a;
+  }
+  :root[data-mode="light"][data-theme="aether"] {
+    --ink:#33135e; --ink-soft:#5b21b6; --muted:#6d4bb0;
+    --bg0:#e0d0ff; --bg1:#ede4ff; --glow-a:#c4b5fd; --glow-b:#f0abfc;
+    --board-a:#f3eaff; --board-b:#e3d0ff; --board-c:#c4a1f7;
+    --accent:#7c3aed; --btn-a:#8b5cf6; --btn-b:#6d28d9; --bar-b:#d946ef;
+  }
+  :root[data-mode="light"][data-theme="classic"] {
+    --ink:#06392a; --ink-soft:#0a5c46; --muted:#2e7d5f;
+    --bg0:#cfead9; --bg1:#e2f3e9; --glow-a:#a7d8bf; --glow-b:#6ee7b7;
+    --board-a:#eefaf2; --board-b:#d3f0df; --board-c:#8fd0ae;
+    --accent:#0e7a5f; --btn-a:#0e8a68; --btn-b:#0a5c46; --bar-b:#34d399;
+  }
+  :root[data-mode="light"][data-theme="starry"] {
+    --ink:#12294f; --ink-soft:#1d4e89; --muted:#3f6396;
+    --bg0:#c9dbf4; --bg1:#e0ebfa; --glow-a:#a9c6ee; --glow-b:#93b8ec;
+    --board-a:#eef4fd; --board-b:#d6e6fa; --board-c:#93b8ec;
+    --accent:#2563eb; --btn-a:#2f6fd0; --btn-b:#1e40af; --bar-b:#60a5fa;
+  }
+  :root[data-mode="light"][data-theme="sand"] {
+    --ink:#4a3510; --ink-soft:#75592c; --muted:#85652f;
+    --bg0:#ecd9b0; --bg1:#f6ead0; --glow-a:#ecd28a; --glow-b:#d9bd8f;
+    --board-a:#fbf3dd; --board-b:#f3e2ba; --board-c:#dcbc7a;
+    --accent:#a97a28; --btn-a:#b07d2b; --btn-b:#7c5518; --bar-b:#e3b959;
+  }
+  :root[data-mode="light"][data-theme="sakura"] {
+    --ink:#57102f; --ink-soft:#8c3550; --muted:#a84a68;
+    --bg0:#f6cddd; --bg1:#fbe3ee; --glow-a:#f9b8d0; --glow-b:#f472b6;
+    --board-a:#fdf0f6; --board-b:#fadbe9; --board-c:#f3a8c6;
+    --accent:#db2777; --btn-a:#e0447c; --btn-b:#b01e57; --bar-b:#f472b6;
+  }
+  :root[data-mode="light"][data-theme="graphite"] {
+    --ink:#1c242e; --ink-soft:#3c4652; --muted:#55626f;
+    --bg0:#d5dde6; --bg1:#e8edf2; --glow-a:#c3ccd6; --glow-b:#a8b0bc;
+    --board-a:#f2f5f8; --board-b:#dde4ec; --board-c:#aeb9c6;
+    --accent:#475569; --btn-a:#64748b; --btn-b:#3f4a57; --bar-b:#94a3b8;
+  }
+  :root[data-mode="light"][data-theme="candy"] {
+    --ink:#3d1440; --ink-soft:#831843; --muted:#9c3a62;
+    --bg0:#fcd9c8; --bg1:#ffe4e6; --glow-a:#fda4af; --glow-b:#fcd34d;
+    --board-a:#fff1f2; --board-b:#ffe0e6; --board-c:#f9a8c9;
+    --accent:#e11d48; --btn-a:#f43f5e; --btn-b:#ea580c; --bar-b:#38bdf8;
+  }
+  :root[data-mode="light"][data-theme="aurora"] {
+    --ink:#06303a; --ink-soft:#0e5a63; --muted:#26737c;
+    --bg0:#bde6f0; --bg1:#d9f4f2; --glow-a:#7fe3d4; --glow-b:#a5b4fc;
+    --board-a:#e6fbf8; --board-b:#c2f0e8; --board-c:#6fd3c9;
+    --accent:#0d9488; --btn-a:#0e9a8e; --btn-b:#5b5bd6; --bar-b:#6366f1;
+  }
+  :root[data-mode="light"][data-theme="cosmos"] {
+    --ink:#17171a; --ink-soft:#3f3f46; --muted:#5c5c63;
+    --bg0:#d8d8dc; --bg1:#ececee; --glow-a:#c9c9cf; --glow-b:#a8a29e;
+    --board-a:#f4f4f5; --board-b:#e2e2e6; --board-c:#b6b6be;
+    --accent:#3f3f46; --btn-a:#52525b; --btn-b:#27272a; --bar-b:#a1a1aa;
+  }
+  :root[data-mode="light"][data-theme="dubai"] {
+    --ink:#3a2a05; --ink-soft:#6b4e12; --muted:#82641c;
+    --bg0:#ecd28a; --bg1:#f7ecc8; --glow-a:#ecd28a; --glow-b:#d4af37;
+    --board-a:#fbf4dc; --board-b:#f3e3ac; --board-c:#dcbc6a;
+    --accent:#9a7209; --btn-a:#b8860b; --btn-b:#7a5a08; --bar-b:#d4af37;
+  }
+  html, body { height: 100%; }
+  body {
+    margin: 0; overflow: hidden; color: var(--ink);
+    font-family: "Noto Sans TC", -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background:
+      radial-gradient(70% 50% at 12% 0%, color-mix(in srgb, var(--glow-a) 42%, transparent), transparent 65%),
+      radial-gradient(60% 45% at 95% 18%, color-mix(in srgb, var(--glow-b) 38%, transparent), transparent 65%),
+      radial-gradient(80% 60% at 50% 115%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%),
+      linear-gradient(180deg, var(--bg1), var(--bg0));
+    transition: background .35s;
+    user-select: none; -webkit-user-select: none;
+  }
+  button { font-family: inherit; cursor: pointer; color: inherit; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* 版面：直向手機＝上下排；橫向觸屏＝左側欄＋大盤面 */
+  #app {
+    display: grid; height: 100svh; gap: 10px;
+    grid-template-rows: auto minmax(0,1fr) auto;
+    grid-template-areas: "trays" "board" "panel";
+    padding: calc(10px + env(safe-area-inset-top,0px)) 12px
+             calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    max-width: 1600px; margin: 0 auto;
+  }
+  #trays { grid-area: trays; display: flex; flex-wrap: wrap; gap: 8px; align-content: start; }
+  #boardWrap { grid-area: board; position: relative; min-height: 0; min-width: 0; }
+  #panel { grid-area: panel; display: flex; flex-direction: column; gap: 8px; }
+  @media (orientation: landscape) and (min-width: 640px) {
+    #app {
+      grid-template-columns: 308px minmax(0,1fr);
+      grid-template-rows: auto minmax(0,1fr);
+      grid-template-areas: "trays board" "panel board";
+      gap: 14px; padding-left: 16px; padding-right: 16px;
+    }
+    #trays { flex-direction: column; flex-wrap: nowrap; }
+    #panel { justify-content: flex-end; }
+    .tray { width: 100%; }
+    #controls { flex-direction: column; }
+    #btnPlace { width: 100%; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    #app { grid-template-columns: 252px minmax(0,1fr); gap: 10px; }
+    #status { height: 42px; font-size: 13px; }
+    .tray { padding: 6px 10px; }
+    #btnPlace { min-height: 50px; }
+  }
+
+  /* 玩家托盤：燈號＋隊名＋剩餘磁石圓點（顏色分隊） */
+  .tray {
+    flex: 1 1 42%; min-width: 0; display: flex; align-items: center; gap: 7px;
+    padding: 9px 12px; border-radius: 16px; min-height: 46px;
+    background: var(--glass); border: 1.5px solid var(--line);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    transition: border-color .25s, box-shadow .25s, background .25s;
+  }
+  .tray .light {
+    flex: none; width: 11px; height: 11px; border-radius: 50%;
+    border: 1.5px solid var(--muted); background: transparent;
+    transition: background .25s, box-shadow .25s, border-color .25s;
+  }
+  .tray.turn {
+    border-color: var(--pc); background: var(--glass2);
+    box-shadow: 0 0 0 1px var(--pc), 0 8px 22px rgba(2,4,16,.35);
+  }
+  .tray.turn .light {
+    border-color: rgba(255,255,255,.9); background: var(--pc);
+    box-shadow: 0 0 10px var(--pc), 0 0 3px var(--pc);
+  }
+  .tray .name { flex: none; font-weight: 900; font-size: 15px; letter-spacing: .04em; }
+  .tray .dots { display: flex; gap: 2.5px; flex-wrap: nowrap; margin-left: auto; min-width: 0; overflow: hidden; }
+  .tray .dots i {
+    width: 7px; height: 7px; border-radius: 50%; display: block; flex: none;
+    background: var(--pc); border: 1px solid rgba(255,255,255,.55);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.7), 0 1px 3px rgba(2,4,16,.4);
+    transition: opacity .3s, transform .3s;
+  }
+  .tray .dots i.gone { opacity: .22; transform: scale(.68); background: transparent; border-color: var(--muted); box-shadow: none; }
+  .tray .count { flex: none; font-size: 13px; font-weight: 900; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tray.demo-tray { justify-content: center; font-weight: 900; letter-spacing: .12em; color: var(--ink-soft); }
+
+  /* 鐵粉盤 */
+  .mag-board {
+    position: absolute; inset: 0; border-radius: 26px; overflow: hidden;
+    touch-action: none; cursor: grab;
+    background: radial-gradient(96% 92% at 50% 46%, var(--board-a) 0%, var(--board-b) 58%, var(--board-c) 100%);
+    border: 1.5px solid var(--line);
+    box-shadow: inset 0 0 56px rgba(2,4,12,.35), inset 0 1px 0 rgba(255,255,255,.22), var(--shadow);
+  }
+  .mag-board:active { cursor: grabbing; }
+  .mag-board::before {
+    content: ""; position: absolute; inset: 4.5% 4.5%; border-radius: 50%;
+    border: 1px solid var(--board-ring); pointer-events: none; z-index: 1;
+  }
+  .mag-iron { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  .mag-piece {
+    position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; will-change: transform;
+    filter: drop-shadow(0 7px 9px rgba(2,4,12,.55));
+  }
+  .mag-piece svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .mag-piece.held {
+    z-index: 6;
+    filter: drop-shadow(0 15px 17px rgba(2,4,12,.62)) drop-shadow(0 0 14px var(--pc, rgba(251,191,36,.5)));
+  }
+  .mag-piece.vanishing { z-index: 7; }
+  /* 磁極標示（教學開關，預設隱藏）：N 紅 S 藍，文字保持正向 */
+  .pole {
+    position: absolute; top: 50%; width: 21px; height: 21px; margin: -10.5px;
+    border-radius: 50%; display: none; place-items: center; z-index: 2;
+    font-size: 12px; font-weight: 900; color: #fff; line-height: 1;
+    border: 1.5px solid rgba(255,255,255,.85);
+    box-shadow: 0 2px 6px rgba(2,4,12,.5);
+    transform: rotate(calc(var(--ang, 0rad) * -1));
+  }
+  .pole.n { left: 80%; background: radial-gradient(circle at 35% 30%, #ff8a8e, #d92d20 75%); }
+  .pole.s { left: 20%; background: radial-gradient(circle at 35% 30%, #7cc4ff, #175cd3 75%); }
+  body.show-poles .pole { display: grid; }
+  /* 旋轉圈置於最上層，永遠不被磁石擋住 */
+  .mag-ring {
+    position: absolute; border-radius: 50%; pointer-events: none; z-index: 20;
+    border: 1.5px dashed var(--pc, rgba(251,191,36,.6));
+    opacity: .85; transition: opacity .22s ease;
+  }
+  .mag-ring.off { opacity: 0; }
+  .mag-ring .knob {
+    position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px;
+    border-radius: 50%; background: var(--pc, #f59e0b);
+    border: 2.5px solid rgba(255,255,255,.95);
+    box-shadow: 0 3px 8px rgba(2,4,12,.5), 0 0 14px var(--pc, rgba(245,158,11,.6)),
+      inset 0 0 0 3.5px rgba(255,255,255,.35);
+    animation: knobPulse 1.9s ease-in-out infinite;
+  }
+  @keyframes knobPulse {
+    0%, 100% { box-shadow: 0 3px 8px rgba(2,4,12,.5), 0 0 8px var(--pc, rgba(245,158,11,.5)), inset 0 0 0 3.5px rgba(255,255,255,.35); }
+    50% { box-shadow: 0 3px 8px rgba(2,4,12,.5), 0 0 20px var(--pc, rgba(245,158,11,.85)), inset 0 0 0 3.5px rgba(255,255,255,.35); }
+  }
+  .mag-burst {
+    position: absolute; z-index: 8; pointer-events: none; border-radius: 50%;
+    border: 2.5px solid rgba(251,191,36,.9);
+    box-shadow: 0 0 22px rgba(245,158,11,.65), inset 0 0 16px rgba(245,158,11,.4);
+    animation: burst .62s ease-out forwards;
+  }
+  @keyframes burst { 0% { transform: scale(.25); opacity: 1; } 100% { transform: scale(1.9); opacity: 0; } }
+  .mag-spark {
+    position: absolute; z-index: 8; width: 7px; height: 7px; margin: -3.5px;
+    border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle at 40% 35%, #fff7d6, #f59e0b 75%);
+    box-shadow: 0 0 9px rgba(245,158,11,.8);
+    animation: spark .66s cubic-bezier(.17,.67,.35,1) forwards;
+  }
+  @keyframes spark {
+    0% { transform: translate(0,0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(.35); opacity: 0; }
+  }
+
+  /* 訊息固定高度，文字換行不推擠盤面與按鈕 */
+  #status {
+    flex: none; height: 50px; display: flex; align-items: center; justify-content: center;
+    text-align: center; text-wrap: balance; padding: 4px 8px;
+    font-size: 14.5px; line-height: 1.45; font-weight: 900; color: var(--ink-soft);
+    background: var(--glass); border: 1px solid var(--line); border-radius: 16px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  #controls { display: flex; gap: 10px; align-items: stretch; }
+  #btnPlace {
+    flex: 1; min-height: 58px; border: none; border-radius: 18px;
+    font-size: 17px; font-weight: 900; letter-spacing: .14em;
+    background: linear-gradient(160deg, var(--pc, #f59e0b), color-mix(in srgb, var(--pc, #f59e0b) 72%, #000));
+    color: var(--pfc, #141824);
+    box-shadow: 0 12px 28px rgba(2,4,16,.4), inset 0 1px 0 rgba(255,255,255,.45);
+    transition: transform .08s, opacity .2s;
+  }
+  #btnPlace:active { transform: scale(.98); }
+  #btnPlace:disabled { opacity: .38; pointer-events: none; }
+  .side-btn {
+    flex: none; min-height: 58px; padding: 0 16px; border-radius: 18px;
+    background: var(--glass); border: 1.5px solid var(--line);
+    font-size: 14px; font-weight: 900; color: var(--ink-soft);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  /* 設定齒輪：對戰框（盤面）右上角小圖示，主選單卡片右上角同一顆 */
+  .gear-btn {
+    position: absolute; top: 10px; right: 10px; z-index: 30;
+    width: 42px; height: 42px; border-radius: 50%; padding: 0;
+    display: grid; place-items: center; color: var(--ink-soft);
+    background: var(--glass2); border: 1.5px solid var(--line);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 6px 18px rgba(2,4,16,.35);
+    transition: transform .25s, color .2s, border-color .2s;
+  }
+  .gear-btn svg { width: 22px; height: 22px; display: block; }
+  .gear-btn:active { transform: rotate(40deg) scale(.94); }
+  .gear-btn:hover { color: var(--ink); border-color: var(--accent); }
+  .hidden { display: none !important; }
+
+  /* 設定／結算浮層 */
+  .overlay {
+    position: fixed; inset: 0; z-index: 50; display: none;
+    align-items: center; justify-content: center; padding: 16px;
+    background: rgba(4,7,18,.5); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    overflow-y: auto;
+  }
+  .overlay.open { display: flex; }
+  .card {
+    position: relative; width: 100%; max-width: 580px; margin: auto; padding: 26px 24px 22px;
+    border-radius: 28px; border: 1.5px solid var(--line);
+    background: linear-gradient(180deg, var(--glass2), var(--glass));
+    background-color: color-mix(in srgb, var(--bg1) 72%, transparent);
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .card h1 { margin: 0 0 20px; font-size: 32px; font-weight: 900; letter-spacing: .1em; text-align: center; }
+  .card .sub { margin: 6px 0 18px; text-align: center; color: var(--muted); font-weight: 700; font-size: 13.5px; letter-spacing: .18em; }
+  .sec-label { margin: 18px 0 8px; font-size: 13px; font-weight: 900; letter-spacing: .16em; color: var(--muted); }
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mode-card {
+    height: 92px; padding: 12px; border-radius: 20px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    background: var(--glass); border: 1.5px solid var(--line); color: var(--ink);
+    transition: border-color .2s, background .2s, box-shadow .2s, transform .08s;
+  }
+  .mode-card b { font-size: 20px; font-weight: 900; letter-spacing: .12em; }
+  .mode-card:active { transform: scale(.98); }
+  .mode-card.sel { border-color: var(--accent); background: var(--glass2); box-shadow: 0 0 0 1px var(--accent); }
+  .mode-dots { display: flex; gap: 6px; align-items: center; justify-content: center; height: 28px; }
+  .mode-art { width: 88px; height: 28px; display: block; color: var(--accent); overflow: visible; }
+  .mode-dots i { width: 12px; height: 12px; border-radius: 50%; display: block;
+    border: 1.5px solid rgba(255,255,255,.75); box-shadow: inset 0 1px 2px rgba(255,255,255,.7), 0 2px 5px rgba(2,4,16,.4); }
+  /* 選項區固定高度：對戰/探索、人數、AI 難度怎麼切，卡片與開始鈕都不動 */
+  #opts { height: 154px; margin-top: 14px; position: relative; }
+  #battleOpts, #demoOpts { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  #battleOpts { gap: 10px; }
+  #demoOpts { align-items: center; justify-content: center; }
+  .demo-art { width: min(352px, 100%); height: 150px; display: block; overflow: visible;
+    filter: drop-shadow(0 14px 22px rgba(2,4,12,.45)); }
+  .demo-field { stroke: var(--accent); }
+  .demo-arrows { fill: var(--accent); }
+  .demo-filings-art { stroke: var(--ink-soft); }
+  .seg { display: flex; gap: 8px; }
+  .seg button {
+    flex: 1; min-height: 50px; border-radius: 15px; padding: 6px 4px;
+    background: var(--glass); border: 1.5px solid var(--line);
+    font-size: 15px; font-weight: 900; color: var(--ink-soft); line-height: 1.3;
+    transition: border-color .2s, background .2s, color .2s, box-shadow .2s;
+  }
+  .seg button small { display: block; font-size: 11px; font-weight: 700; color: var(--muted); }
+  .seg .pdots { display: flex; gap: 4px; justify-content: center; margin-top: 3px; height: 9px; }
+  .seg .pdots i { width: 8px; height: 8px; border-radius: 50%; display: block;
+    border: 1px solid rgba(255,255,255,.7); }
+  .seg button:disabled { opacity: .3; pointer-events: none; }
+  #segCount button, #segDiff button { height: 56px; }
+  #diffWrap { transition: opacity .25s; }
+  #diffWrap.off { opacity: .32; pointer-events: none; }
+  .seg button.sel {
+    border-color: var(--accent); color: var(--ink); background: var(--glass2);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .seg button.sel small { color: var(--ink-soft); }
+  #setupInfo { margin: 0; height: 20px; line-height: 20px; text-align: center; font-size: 13.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; }
+  #btnStart, .big-btn {
+    width: 100%; min-height: 60px; margin-top: 18px; border: none; border-radius: 18px;
+    font-size: 18px; font-weight: 900; letter-spacing: .22em; color: #fff;
+    background: linear-gradient(120deg, var(--btn-a), var(--btn-b) 58%, var(--bar-b));
+    box-shadow: 0 14px 32px color-mix(in srgb, var(--btn-b) 45%, transparent), inset 0 1px 0 rgba(255,255,255,.4);
+    transition: transform .08s;
+  }
+  #btnStart:active, .big-btn:active { transform: scale(.985); }
+  /* 設定面板 */
+  .set-card { max-width: 560px; }
+  .set-card h1 { font-size: 24px; margin-bottom: 4px; }
+  .close-btn {
+    position: absolute; top: 12px; right: 12px; width: 38px; height: 38px;
+    border-radius: 50%; padding: 0; display: grid; place-items: center;
+    background: var(--glass); border: 1.5px solid var(--line); color: var(--ink-soft);
+  }
+  .close-btn svg { width: 17px; height: 17px; display: block; }
+  .set-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 54px; padding: 8px 4px; border-bottom: 1px solid var(--line);
+    font-size: 15.5px; font-weight: 900; letter-spacing: .05em;
+  }
+  .set-row.off { opacity: .35; pointer-events: none; }
+  .switch {
+    flex: none; width: 56px; height: 32px; border-radius: 99px; padding: 0; position: relative;
+    background: var(--glass); border: 1.5px solid var(--line);
+    transition: background .22s, border-color .22s;
+  }
+  .switch i {
+    position: absolute; top: 3px; left: 3px; width: 23px; height: 23px; border-radius: 50%;
+    background: var(--muted); transition: transform .22s, background .22s;
+    box-shadow: 0 2px 6px rgba(2,4,16,.4);
+  }
+  .switch[aria-checked="true"] { background: color-mix(in srgb, var(--accent) 38%, transparent); border-color: var(--accent); }
+  .switch[aria-checked="true"] i { transform: translateX(24px); background: var(--accent); }
+  .set-seg button { min-height: 46px; font-size: 14px; }
+  .theme-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+  .theme-card {
+    padding: 9px 2px 7px; border-radius: 14px; background: var(--glass);
+    border: 1.5px solid var(--line); color: var(--ink-soft);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    font-size: 11.5px; font-weight: 900; letter-spacing: .04em; white-space: nowrap;
+    transition: border-color .2s, background .2s, box-shadow .2s, transform .08s;
+  }
+  .theme-card:active { transform: scale(.95); }
+  .theme-card.sel { border-color: var(--accent); background: var(--glass2); color: var(--ink); box-shadow: 0 0 0 1px var(--accent); }
+  .theme-dots { display: flex; }
+  .theme-dots i { width: 13px; height: 13px; border-radius: 50%; display: block; margin-left: -4px;
+    border: 1.5px solid rgba(255,255,255,.65); }
+  .theme-dots i:first-child { margin-left: 0; }
+  #btnToMenu { width: 100%; min-height: 54px; margin-top: 20px; border-radius: 16px;
+    background: var(--glass); border: 1.5px solid var(--line);
+    font-size: 16px; font-weight: 900; letter-spacing: .14em; color: var(--ink); }
+  @media (max-width: 480px) {
+    .card h1 { font-size: 27px; }
+    .set-card h1 { font-size: 22px; }
+    .theme-grid { gap: 5px; }
+    .theme-card { font-size: 10.5px; padding: 8px 0 6px; }
+    .theme-dots i { width: 11px; height: 11px; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .card { padding: 16px 22px 16px; }
+    .card h1 { font-size: 24px; margin-bottom: 12px; }
+    .mode-card { height: 70px; gap: 6px; }
+    .mode-card b { font-size: 17px; }
+    #opts { height: 138px; margin-top: 10px; }
+    .demo-art { height: 126px; }
+    #segCount button, #segDiff button { height: 48px; }
+    #btnStart, .big-btn { min-height: 50px; margin-top: 12px; }
+    .set-row { min-height: 46px; }
+    .sec-label { margin: 12px 0 6px; }
+  }
+  .rank-list { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 4px; }
+  .rank-row {
+    display: flex; align-items: center; gap: 10px; padding: 11px 14px;
+    border-radius: 15px; background: var(--glass); border: 1.5px solid var(--line);
+    font-weight: 900; font-size: 15px;
+  }
+  .rank-row .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; border: 1.5px solid rgba(255,255,255,.8); }
+  .rank-row .rest { margin-left: auto; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .rank-row.first { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row .big-btn { flex: 1.4; }
+  .btn-row .side-btn { flex: 1; margin-top: 18px; min-height: 60px; border-radius: 18px; }
+  @media (prefers-reduced-motion: reduce) {
+    .mag-burst, .mag-spark { animation-duration: .01s; }
+    .mag-ring .knob { animation: none; }
+    #btnPlace, #btnStart, .gear-btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="trays" aria-label="玩家狀態"></div>
+  <div id="boardWrap">
+    <div class="mag-board" id="magBoard" aria-label="磁力對決鐵粉盤：拖曳磁石移動，沿磁石周圍的圈滑動旋轉，點磁石旁的小圓點放下"></div>
+    <button class="gear-btn" id="btnSettings" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
+  </div>
+  <div id="panel">
+    <div id="status" role="status">選擇模式開始</div>
+    <div id="controls">
+      <button class="side-btn hidden" id="btnStash">收起這顆</button>
+      <button id="btnPlace" disabled>放下磁石</button>
+      <button class="side-btn hidden" id="btnClear">重置</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay open" id="setupOverlay" role="dialog" aria-label="主選單">
+  <div class="card">
+    <button class="gear-btn" id="btnSettingsMenu" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
+    <h1>磁力對決</h1>
+    <div class="mode-grid">
+      <button class="mode-card sel" id="modeBattle"><b>對戰模式</b>
+        <span class="mode-dots"><i style="background:#f59e0b"></i><i style="background:#8b5cf6"></i><i style="background:#06b6d4"></i><i style="background:#ec4899"></i></span></button>
+      <button class="mode-card" id="modeDemo"><b>探索模式</b>
+        <span class="mode-dots"><svg class="mode-art" viewBox="0 0 76 28" aria-hidden="true"><defs><linearGradient id="modeStone" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#5b6a8c"/><stop offset=".45" stop-color="#2a3247"/><stop offset="1" stop-color="#0a0e1a"/></linearGradient></defs><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M25 5.5C34 .5 42 .5 51 5.5" opacity=".5"/><path d="M25 22.5C34 27.5 42 27.5 51 22.5" opacity=".5"/><path d="M31 14h14" stroke-dasharray=".1 4.6" stroke-width="2.6" opacity=".9"/></g><g transform="rotate(-13 21 14)"><path d="M8 14Q9.5 5.5 21 5Q33 5.5 34 14Q33 22.5 21 23Q9.5 22.5 8 14Z" fill="url(#modeStone)" stroke="rgba(226,232,240,.65)" stroke-width="1"/><path d="M11 10Q19 5.5 27 8L20 14 11.5 15Z" fill="rgba(255,255,255,.34)"/><ellipse cx="17" cy="9" rx="6" ry="2" fill="rgba(255,255,255,.45)" transform="rotate(-8 17 9)"/></g><g transform="rotate(13 55 14)"><path d="M42 14Q43.5 5.5 55 5Q67 5.5 68 14Q67 22.5 55 23Q43.5 22.5 42 14Z" fill="url(#modeStone)" stroke="rgba(226,232,240,.65)" stroke-width="1"/><path d="M45 10Q53 5.5 61 8L54 14 45.5 15Z" fill="rgba(255,255,255,.34)"/><ellipse cx="51" cy="9" rx="6" ry="2" fill="rgba(255,255,255,.45)" transform="rotate(-8 51 9)"/></g></svg></span></button>
+    </div>
+    <div id="opts">
+      <div id="battleOpts">
+        <div class="seg" id="segCount">
+          <button data-count="1">1 人<span class="pdots"><i style="background:#f59e0b"></i><i style="background:#8b5cf6"></i></span></button>
+          <button data-count="2" class="sel">2 人<span class="pdots"><i style="background:#f59e0b"></i><i style="background:#8b5cf6"></i></span></button>
+          <button data-count="3">3 人<span class="pdots"><i style="background:#f59e0b"></i><i style="background:#8b5cf6"></i><i style="background:#06b6d4"></i></span></button>
+          <button data-count="4">4 人<span class="pdots"><i style="background:#f59e0b"></i><i style="background:#8b5cf6"></i><i style="background:#06b6d4"></i><i style="background:#ec4899"></i></span></button>
+        </div>
+        <div id="diffWrap" class="off">
+          <div class="seg" id="segDiff">
+            <button data-diff="1">AI・簡單</button>
+            <button data-diff="2" class="sel">AI・普通</button>
+            <button data-diff="3">AI・高手</button>
+          </div>
+        </div>
+        <p id="setupInfo"></p>
+      </div>
+      <div id="demoOpts" class="hidden" aria-hidden="true">
+        <svg class="demo-art" viewBox="0 0 360 150" aria-hidden="true">
+          <defs>
+            <radialGradient id="demoGlow" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#8b5cf6" stop-opacity=".34"/>
+              <stop offset=".55" stop-color="#38bdf8" stop-opacity=".14"/>
+              <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="demoField" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#67e8f9"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f0abfc"/>
+            </linearGradient>
+            <linearGradient id="demoStone" x1="0" y1="0" x2=".65" y2="1">
+              <stop offset="0" stop-color="#66779c"/><stop offset=".34" stop-color="#333d57"/>
+              <stop offset=".68" stop-color="#171e30"/><stop offset="1" stop-color="#070a13"/>
+            </linearGradient>
+            <clipPath id="demoClipL"><path d="M-47 0Q-45-27-18-31Q9-37 31-26Q49-16 45 4Q41 27 14 31Q-14 37-35 24Q-49 14-47 0Z"/></clipPath>
+            <clipPath id="demoClipR"><path d="M-47 0Q-45-27-18-31Q9-37 31-26Q49-16 45 4Q41 27 14 31Q-14 37-35 24Q-49 14-47 0Z"/></clipPath>
+          </defs>
+          <ellipse cx="180" cy="75" rx="168" ry="68" fill="url(#demoGlow)"/>
+          <g class="demo-field" fill="none" stroke="url(#demoField)" stroke-linecap="round">
+            <ellipse cx="180" cy="75" rx="152" ry="56" stroke-width="1.6" opacity=".30"/>
+            <ellipse cx="180" cy="75" rx="126" ry="44" stroke-width="1.7" opacity=".45"/>
+            <ellipse cx="180" cy="75" rx="101" ry="33" stroke-width="1.8" opacity=".62"/>
+            <path d="M152 58Q180 52 208 58M150 68Q180 65 210 68M150 82Q180 85 210 82M152 92Q180 98 208 92" stroke-width="1.6" opacity=".55"/>
+          </g>
+          <g class="demo-arrows" fill="#c4b5fd">
+            <path d="M188 18.5l-11-3.6 2.4 4.1-2.4 4.1Z" opacity=".85"/>
+            <path d="M172 131.5l11 3.6-2.4-4.1 2.4-4.1Z" opacity=".85"/>
+            <path d="M188 31.5l-10-3.2 2.2 3.7-2.2 3.7Z" opacity=".7"/>
+            <path d="M172 118.5l10 3.2-2.2-3.7 2.2-3.7Z" opacity=".7"/>
+          </g>
+          <g class="demo-filings-art" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round" opacity=".85">
+            <path d="M86 34l11-4M122 24l12-1M160 21h12M198 22l12 2M234 27l11 4M264 38l10 6"/>
+            <path d="M86 116l11 4M122 126l12 1M160 129h12M198 128l12-2M234 123l11-4M264 112l10-6"/>
+            <path d="M158 75h13M189 75h13M163 63l12-1M185 63l12 1M163 87l12 1M185 87l12-1"/>
+          </g>
+          <ellipse cx="112" cy="112" rx="48" ry="8" fill="#02040c" opacity=".42"/>
+          <ellipse cx="248" cy="112" rx="44" ry="8" fill="#02040c" opacity=".42"/>
+          <g transform="translate(112 75) rotate(-13)">
+            <path d="M-47 0Q-45-27-18-31Q9-37 31-26Q49-16 45 4Q41 27 14 31Q-14 37-35 24Q-49 14-47 0Z" fill="url(#demoStone)" stroke="rgba(226,232,240,.72)" stroke-width="1.5"/>
+            <g clip-path="url(#demoClipL)">
+              <path d="M-48-8-12-34 14-12-18 12-46 10Z" fill="rgba(255,255,255,.30)"/>
+              <path d="M14-12 48-20 46 14 12 20Z" fill="rgba(148,163,255,.20)"/>
+              <path d="M-18 12 12 20 4 38-34 30Z" fill="rgba(0,0,0,.38)"/>
+              <rect x="-56" y="-24" width="112" height="11" fill="rgba(255,255,255,.20)" transform="rotate(-14)"/>
+              <g fill="rgba(226,232,240,.75)"><circle cx="-28" cy="-12" r="1.7"/><circle cx="-6" cy="16" r="1.3"/><circle cx="20" cy="-18" r="1.5"/><circle cx="30" cy="8" r="1.2"/><circle cx="-34" cy="12" r="1.1"/></g>
+            </g>
+            <ellipse cx="-17" cy="-19" rx="17" ry="5.5" fill="rgba(255,255,255,.5)" transform="rotate(-9 -17 -19)"/>
+          </g>
+          <g transform="translate(248 75) rotate(13) scale(.94)">
+            <path d="M-47 0Q-45-27-18-31Q9-37 31-26Q49-16 45 4Q41 27 14 31Q-14 37-35 24Q-49 14-47 0Z" fill="url(#demoStone)" stroke="rgba(226,232,240,.72)" stroke-width="1.5"/>
+            <g clip-path="url(#demoClipR)">
+              <path d="M-48-8-12-34 14-12-18 12-46 10Z" fill="rgba(255,255,255,.30)"/>
+              <path d="M14-12 48-20 46 14 12 20Z" fill="rgba(240,171,252,.18)"/>
+              <path d="M-18 12 12 20 4 38-34 30Z" fill="rgba(0,0,0,.38)"/>
+              <rect x="-56" y="-24" width="112" height="11" fill="rgba(255,255,255,.20)" transform="rotate(-14)"/>
+              <g fill="rgba(226,232,240,.75)"><circle cx="-24" cy="10" r="1.5"/><circle cx="2" cy="-16" r="1.3"/><circle cx="24" cy="14" r="1.6"/><circle cx="32" cy="-10" r="1.1"/><circle cx="-36" cy="-8" r="1.2"/></g>
+            </g>
+            <ellipse cx="-17" cy="-19" rx="17" ry="5.5" fill="rgba(255,255,255,.5)" transform="rotate(-9 -17 -19)"/>
+          </g>
+          <g fill="#e9dcff"><circle cx="42" cy="30" r="1.8" opacity=".8"/><circle cx="322" cy="38" r="1.5" opacity=".7"/><circle cx="306" cy="122" r="1.8" opacity=".65"/><circle cx="54" cy="124" r="1.4" opacity=".6"/></g>
+        </svg>
+      </div>
+    </div>
+    <button id="btnStart">開始</button>
+  </div>
+</div>
+
+<div class="overlay" id="resultOverlay" role="dialog" aria-label="對戰結果">
+  <div class="card">
+    <h1 id="resultTitle">獲勝</h1>
+    <p class="sub" id="resultSub"></p>
+    <div class="rank-list" id="rankList"></div>
+    <div class="btn-row">
+      <button class="side-btn" id="btnToSetup">回主選單</button>
+      <button class="big-btn" id="btnAgain">再來一局</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="settingsOverlay" role="dialog" aria-label="設定">
+  <div class="card set-card">
+    <button class="close-btn" id="btnSettingsClose" aria-label="關閉設定">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+    <h1>設定</h1>
+    <div class="set-row"><span>磁極 N／S</span>
+      <button class="switch" id="swPoles" role="switch" aria-checked="false" aria-label="磁極 N／S"><i></i></button></div>
+    <div class="set-row"><span>音效</span>
+      <button class="switch" id="swSound" role="switch" aria-checked="true" aria-label="音效"><i></i></button></div>
+    <div class="set-row" id="rowField"><span>磁力線</span>
+      <button class="switch" id="swField" role="switch" aria-checked="false" aria-label="磁力線（探索模式）"><i></i></button></div>
+    <p class="sec-label">鐵粉密集度</p>
+    <div class="seg set-seg" id="segDensity">
+      <button data-density="-1">無</button>
+      <button data-density="0">疏</button>
+      <button data-density="1" class="sel">標準</button>
+      <button data-density="2">密</button>
+      <button data-density="3">特密</button>
+    </div>
+    <p class="sec-label">顯示模式</p>
+    <div class="seg set-seg" id="segMode">
+      <button data-mode-pref="light">淺色</button>
+      <button data-mode-pref="dark">深色</button>
+      <button data-mode-pref="system" class="sel">跟隨系統</button>
+    </div>
+    <p class="sec-label">主題配色</p>
+    <div class="theme-grid" id="themeGrid"></div>
+    <button id="btnToMenu">返回主選單</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+function $(id) { return document.getElementById(id); }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var lightMq = window.matchMedia("(prefers-color-scheme: light)");
+
+/* 音效：WebAudio 小嗶聲，第一次觸碰才建立 */
+var audioCtx = null, soundOn = true;
+function beep(freq, dur) {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (dur || 0.1));
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + (dur || 0.1));
+  } catch (e) { /* 無音效裝置忽略 */ }
+}
+
+/* ---------- 主選單與設定狀態 ---------- */
+var cfg = { mode: "battle", count: 2, diff: 2 };
+/* 設定（齒輪）：磁極、音效、磁力線、鐵粉密集度、顯示模式、主題配色。
+   主題與顯示模式與 J-Pet 同一套；磁力線只在探索模式生效，
+   對戰時畫出來等於直接標出磁極，會破壞判斷玩法。 */
+var prefs = { poles: false, fieldLines: false, density: 1,
+              modePref: "system", theme: "aether" };
+var DENSITY_F = [0.62, 1, 1.5, 2.1]; /* density -1＝無：完全不畫鐵粉 */
+var THEMES = [
+  ["classic", "經典綠", ["#0e7a5f", "#0a5c46", "#d7f0e4", "#f4faf7"]],
+  ["starry", "星夜藍", ["#1d4e89", "#173f6e", "#dcebf7", "#f4f8fc"]],
+  ["aether", "伊瑟紫", ["#7c3aed", "#a78bfa", "#f0abfc", "#e9d5ff"]],
+  ["sand", "暖沙金", ["#8a6d3b", "#75592c", "#f0e2c4", "#faf3e3"]],
+  ["sakura", "櫻花粉", ["#a84a68", "#8c3550", "#f9e0ea", "#fdf2f6"]],
+  ["graphite", "石墨灰", ["#3c4652", "#2b333d", "#e8edf2", "#f7f9fb"]],
+  ["candy", "彩虹糖", ["#f43f5e", "#f59e0b", "#22c55e", "#3b82f6"]],
+  ["aurora", "北極光", ["#2dd4bf", "#38bdf8", "#6366f1", "#a855f7"]],
+  ["cosmos", "宇宙黑", ["#0a0a0a", "#1c1c1e", "#8e8e93", "#d1d5db"]],
+  ["dubai", "杜拜金", ["#0a0a0a", "#1c1c1e", "#b8912f", "#ecd28a"]]
+];
+var TEAMS = [
+  { name: "金隊", color: "#f59e0b", fg: "#1a1206" },
+  { name: "紫隊", color: "#8b5cf6", fg: "#ffffff" },
+  { name: "青隊", color: "#06b6d4", fg: "#04222b" },
+  { name: "粉隊", color: "#ec4899", fg: "#ffffff" }
+];
+function stonesEach(count) { return count <= 2 ? 12 : count === 3 ? 10 : 8; }
+function isLightMode() { return document.documentElement.dataset.mode === "light"; }
+function fieldLinesActive() { return prefs.fieldLines && !!mag && mag.demo; }
+function syncSetup() {
+  $("modeBattle").classList.toggle("sel", cfg.mode === "battle");
+  $("modeDemo").classList.toggle("sel", cfg.mode === "demo");
+  /* 兩種模式的選項區同高互換，卡片不跳 */
+  $("battleOpts").classList.toggle("hidden", cfg.mode !== "battle");
+  $("demoOpts").classList.toggle("hidden", cfg.mode !== "demo");
+  Array.prototype.forEach.call($("segCount").children, function (btn) {
+    btn.classList.toggle("sel", +btn.dataset.count === cfg.count);
+  });
+  Array.prototype.forEach.call($("segDiff").children, function (btn) {
+    btn.classList.toggle("sel", +btn.dataset.diff === cfg.diff);
+  });
+  /* AI 難度列永遠佔位，非 1 人時只是變淡停用，按人數不跳 */
+  $("diffWrap").classList.toggle("off", cfg.count !== 1);
+  $("setupInfo").textContent = cfg.count === 1
+    ? "你對 AI・每人 " + stonesEach(2) + " 顆・先放完者贏"
+    : cfg.count + " 人輪流・每人 " + stonesEach(cfg.count) + " 顆・先放完者贏";
+}
+function applyAppearance() {
+  var eff = prefs.modePref === "system" ? (lightMq.matches ? "light" : "dark")
+                                        : prefs.modePref;
+  document.documentElement.dataset.theme = prefs.theme;
+  document.documentElement.dataset.mode = eff;
+  if (mag) { magDrawIron(0); magLoopStart(); }
+}
+function syncSettings() {
+  $("swPoles").setAttribute("aria-checked", prefs.poles ? "true" : "false");
+  $("swSound").setAttribute("aria-checked", soundOn ? "true" : "false");
+  $("swField").setAttribute("aria-checked", prefs.fieldLines ? "true" : "false");
+  var demoCtx = mag && !$("setupOverlay").classList.contains("open")
+    ? mag.demo : cfg.mode === "demo";
+  $("rowField").classList.toggle("off", !demoCtx);
+  Array.prototype.forEach.call($("segDensity").children, function (btn) {
+    btn.classList.toggle("sel", +btn.dataset.density === prefs.density);
+  });
+  Array.prototype.forEach.call($("segMode").children, function (btn) {
+    btn.classList.toggle("sel", btn.dataset.modePref === prefs.modePref);
+  });
+  Array.prototype.forEach.call($("themeGrid").children, function (btn) {
+    btn.classList.toggle("sel", btn.dataset.theme === prefs.theme);
+  });
+}
+(function buildThemeGrid() {
+  var grid = $("themeGrid");
+  THEMES.forEach(function (t) {
+    var btn = document.createElement("button");
+    btn.className = "theme-card";
+    btn.dataset.theme = t[0];
+    btn.setAttribute("aria-label", "主題配色：" + t[1]);
+    btn.innerHTML = '<span class="theme-dots">' + t[2].map(function (c) {
+      return '<i style="background:' + c + '"></i>';
+    }).join("") + "</span><span>" + t[1] + "</span>";
+    grid.appendChild(btn);
+  });
+})();
+function openSettings() {
+  syncSettings();
+  $("settingsOverlay").classList.add("open");
+  magPauseTimers(); /* 開設定先凍結 AI／結算計時，關掉再繼續 */
+  beep(880, .05);
+}
+function closeSettings() {
+  $("settingsOverlay").classList.remove("open");
+  magResumeTimers();
+}
+function backToMenu() {
+  magGen++; /* 取消進行中的 AI／結算計時 */
+  magClearTimers();
+  if (mag) mag.busy = true;
+  $("settingsOverlay").classList.remove("open");
+  $("resultOverlay").classList.remove("open");
+  $("setupOverlay").classList.add("open");
+  syncSetup();
+}
+$("modeBattle").addEventListener("click", function () { cfg.mode = "battle"; syncSetup(); beep(880, .06); });
+$("modeDemo").addEventListener("click", function () { cfg.mode = "demo"; syncSetup(); beep(880, .06); });
+$("segCount").addEventListener("click", function (e) {
+  var btn = e.target.closest("button"); if (!btn) return;
+  cfg.count = +btn.dataset.count; syncSetup(); beep(880, .06);
+});
+$("segDiff").addEventListener("click", function (e) {
+  var btn = e.target.closest("button"); if (!btn) return;
+  cfg.diff = +btn.dataset.diff; syncSetup(); beep(880, .06);
+});
+$("btnStart").addEventListener("click", function () {
+  $("setupOverlay").classList.remove("open");
+  startGame();
+});
+$("btnSettings").addEventListener("click", openSettings);
+$("btnSettingsMenu").addEventListener("click", openSettings);
+$("btnSettingsClose").addEventListener("click", closeSettings);
+$("settingsOverlay").addEventListener("click", function (e) {
+  if (e.target === this) closeSettings();
+});
+$("btnToMenu").addEventListener("click", function () { beep(660, .06); backToMenu(); });
+$("btnAgain").addEventListener("click", function () {
+  $("resultOverlay").classList.remove("open");
+  startGame();
+});
+$("btnToSetup").addEventListener("click", backToMenu);
+$("swPoles").addEventListener("click", function () {
+  prefs.poles = !prefs.poles;
+  document.body.classList.toggle("show-poles", prefs.poles);
+  syncSettings();
+  beep(prefs.poles ? 1175 : 740, .06);
+});
+$("swSound").addEventListener("click", function () {
+  soundOn = !soundOn;
+  syncSettings();
+  if (soundOn) beep(1175, .06);
+});
+$("swField").addEventListener("click", function () {
+  prefs.fieldLines = !prefs.fieldLines;
+  syncSettings();
+  if (mag) { magDrawIron(0); magLoopStart(); }
+  beep(prefs.fieldLines ? 1175 : 740, .06);
+});
+$("segDensity").addEventListener("click", function (e) {
+  var btn = e.target.closest("button"); if (!btn) return;
+  prefs.density = +btn.dataset.density;
+  syncSettings(); beep(880, .06);
+  if (mag) { ironPts = null; magLayout(); }
+});
+$("segMode").addEventListener("click", function (e) {
+  var btn = e.target.closest("button"); if (!btn) return;
+  prefs.modePref = btn.dataset.modePref;
+  syncSettings(); applyAppearance(); beep(880, .06);
+});
+$("themeGrid").addEventListener("click", function (e) {
+  var btn = e.target.closest("button"); if (!btn) return;
+  prefs.theme = btn.dataset.theme;
+  syncSettings(); applyAppearance(); beep(880, .06);
+});
+if (lightMq.addEventListener) lightMq.addEventListener("change", function () {
+  if (prefs.modePref === "system") applyAppearance();
+});
+syncSetup();
+syncSettings();
+
+/* ---------- 磁力對決引擎 ----------
+   墨色不規則磁石，不標 N/S（教學開關可顯示）：鐵粉盤即時依磁場排列，
+   玩家由鐵粉紋路判斷磁場與磁極——異極之間鐵粉連成橋、同極之間留空隙。
+   物理是相對的、整盤連鎖的：每顆磁石兩端是 N/S 磁極，任兩顆之間四組
+   磁極對逐一算力（異極相吸、同極相斥，作用力與反作用力相等），力作用
+   在磁極上產生力矩——磁石被拉近、推開、扭轉對齊或扭開。桌面靜摩擦：
+   力太小只顫動，壓過摩擦才滑移；大顆重的動得少、小顆輕的被推得遠。
+   放下前只預覽、不位移：手上磁石懸空，鐵粉即時重排、盤上磁石依受力
+   方向顫動提示，但絕不滑移或黏住；吸斥位移只在放下後結算。
+   吸成一塊有磁場加乘：貼在一起的磁石每顆有效磁力與磁場範圍隨塊大小
+   疊加放大，越吸越強。對戰：異極吸到接觸黏成一串，整串飛回放的人
+   手上；先放完手上磁石的人贏。探索：吸住不收回，自由觀察。 */
+var MAG_SNAP_THR = 0.08;
+var MAG_OVERLAP_D = 0.55;
+var MAG_POLE_OFF = 0.30;
+var MAG_K = 1050000, MAG_SOFT = 0.25;
+var MAG_STATIC_A = 110, MAG_KIN_DECEL = 95;
+var MAG_KIN_SCALE = 0.7;
+var MAG_BOOST_PER = 0.18, MAG_BOOST_MAX = 1.9;
+var MAG_FIELD_PER = 0.13, MAG_FIELD_MAX = 1.65;
+var MAG_CLUMP_GAP = 0.20;
+var MAG_TYPES = [
+  { strength: 0.68, field: 0.76, scale: 0.87, weight: 0.30 },
+  { strength: 1.00, field: 1.00, scale: 1.00, weight: 0.40 },
+  { strength: 1.34, field: 1.22, scale: 1.12, weight: 0.20 },
+  { strength: 1.68, field: 1.46, scale: 1.25, weight: 0.10 }
+];
+function magRandomType() {
+  var r = Math.random(), acc = 0;
+  for (var i = 0; i < MAG_TYPES.length; i++) {
+    acc += MAG_TYPES[i].weight;
+    if (r < acc) return i;
+  }
+  return 1;
+}
+var MAG_SHAPES = [
+  "M10 18Q5 7 21 6Q38 2 52 8Q71 3 87 10Q97 16 92 30Q97 45 85 53Q67 61 50 56Q31 62 16 54Q4 47 9 34Q3 26 10 18Z",
+  "M14 12Q26 3 42 8Q58 2 74 8Q92 6 94 22Q90 34 95 44Q88 58 70 55Q54 62 38 56Q20 60 10 48Q3 36 9 26Q6 17 14 12Z",
+  "M8 24Q6 10 22 8Q34 2 48 9Q63 3 80 9Q95 12 91 27Q96 40 86 50Q72 59 55 54Q38 61 22 54Q7 49 10 36Q4 31 8 24Z",
+  "M16 8Q32 3 47 9Q64 2 82 9Q96 15 90 29Q95 44 82 53Q64 60 48 55Q30 61 15 52Q4 43 10 31Q5 18 16 8Z",
+  "M11 15Q24 5 40 9Q55 3 71 8Q89 5 93 19Q88 31 94 42Q87 57 69 54Q52 61 36 55Q19 59 10 47Q4 35 10 26Q5 20 11 15Z",
+  "M6 30Q8 14 24 10Q40 4 58 10Q78 4 90 14Q98 24 90 34Q96 48 80 54Q60 60 42 54Q22 60 12 48Q4 40 6 30Z",
+  "M18 6Q36 2 52 8Q72 2 86 12Q96 22 88 34Q94 48 76 55Q56 61 38 55Q18 59 10 44Q4 30 12 20Q10 10 18 6Z",
+  "M9 20Q14 6 32 7Q48 2 64 8Q84 4 92 16Q97 28 89 38Q93 52 74 56Q54 62 36 55Q16 58 9 44Q3 32 9 20Z"
+];
+var mag = null, magGen = 0;
+var magLoop = { raf: 0, last: 0 };
+var ironPts = null, ironMoving = 0, ironNX = 0, ironNY = 0;
+
+/* 墨色磁石：深墨漸層＋切面反光＋礦物斑點＋邊緣高光；強度越高光澤越亮。
+   磁極標籤預設隱藏，教學開關打開才顯示 N（紅）／S（藍）。 */
+function magPieceHtml(shape, uid, type) {
+  var gid = "magInk" + uid, cid = "magClip" + uid;
+  var d = MAG_SHAPES[shape % MAG_SHAPES.length];
+  var sheen = 0.16 + type * 0.09;
+  var seed = uid * 997 + shape * 131 + 7;
+  function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+  var speck = "", n = 9 + type * 6, i;
+  for (i = 0; i < n; i++) {
+    speck += '<circle cx="' + (12 + rnd() * 76).toFixed(1) + '" cy="' + (10 + rnd() * 44).toFixed(1) +
+      '" r="' + (0.7 + rnd() * 1.5).toFixed(1) + '" fill="rgba(226,232,240,' +
+      (0.18 + rnd() * 0.4).toFixed(2) + ')"/>';
+  }
+  return '<svg viewBox="0 0 100 64" aria-hidden="true"><defs>' +
+    '<linearGradient id="' + gid + '" x1="0" y1="0" x2=".65" y2="1">' +
+    '<stop offset="0" stop-color="#4a5268"/><stop offset=".38" stop-color="#262c3d"/>' +
+    '<stop offset=".72" stop-color="#141926"/><stop offset="1" stop-color="#070a12"/>' +
+    "</linearGradient>" +
+    '<clipPath id="' + cid + '"><path d="' + d + '"/></clipPath></defs>' +
+    '<path d="' + d + '" fill="url(#' + gid + ')" stroke="rgba(203,213,225,.5)" ' +
+    'stroke-width="1.6" stroke-linejoin="round"/>' +
+    '<g clip-path="url(#' + cid + ')">' +
+    '<path d="M4 20 38 4 62 22 30 40 6 38Z" fill="rgba(255,255,255,' + sheen.toFixed(2) + ')"/>' +
+    '<path d="M62 22 96 12 94 40 66 48Z" fill="rgba(255,255,255,' + (sheen * 0.55).toFixed(2) + ')"/>' +
+    '<path d="M30 40 66 48 58 62 18 58Z" fill="rgba(0,0,0,.34)"/>' +
+    '<path d="M6 38 30 40 18 58 8 50Z" fill="rgba(0,0,0,.22)"/>' +
+    '<path d="M38 4 62 22 66 48 30 40Z" fill="rgba(148,163,255,' + (sheen * 0.4).toFixed(2) + ')"/>' +
+    '<rect x="-10" y="6" width="130" height="13" fill="rgba(255,255,255,' + (sheen * 0.5).toFixed(2) + ')" transform="rotate(-14 50 32)"/>' +
+    speck +
+    '<path d="' + d + '" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="5" transform="translate(0 3)"/>' +
+    "</g>" +
+    '<path d="' + d + '" fill="none" stroke="rgba(255,255,255,.42)" stroke-width="1.1" ' +
+    'transform="translate(0 -1.7) scale(1 .95)"/>' +
+    '<ellipse cx="33" cy="14" rx="16" ry="5.5" fill="rgba(255,255,255,' + (sheen + 0.1).toFixed(2) +
+    ')" transform="rotate(-9 33 14)"/></svg>' +
+    '<span class="pole n">N</span><span class="pole s">S</span>';
+}
+var magTimers = [], magTimersPaused = false;
+function magTimer(fn, ms) {
+  var t = { fn: fn, gen: magGen, due: performance.now() + ms, remain: ms, id: 0 };
+  magTimers.push(t);
+  if (!magTimersPaused) magArmTimer(t);
+  return t;
+}
+function magArmTimer(t) {
+  t.due = performance.now() + t.remain;
+  t.id = setTimeout(function () {
+    var i = magTimers.indexOf(t);
+    if (i >= 0) magTimers.splice(i, 1);
+    if (t.gen === magGen && mag) t.fn();
+  }, t.remain);
+}
+function magPauseTimers() {
+  if (magTimersPaused) return;
+  magTimersPaused = true;
+  magTimers.forEach(function (t) {
+    clearTimeout(t.id);
+    t.remain = Math.max(0, t.due - performance.now());
+  });
+}
+function magResumeTimers() {
+  if (!magTimersPaused) return;
+  magTimersPaused = false;
+  magTimers.slice().forEach(magArmTimer);
+}
+function magClearTimers() {
+  magTimers.forEach(function (t) { clearTimeout(t.id); });
+  magTimers = [];
+  magTimersPaused = false;
+}
+function magAnimate(dur, frame, done) {
+  var gen = magGen, t0 = performance.now();
+  if (reduced) dur = Math.min(dur, 40);
+  function step(now) {
+    if (gen !== magGen || !mag) return;
+    var t = Math.min(1, (now - t0) / dur);
+    frame(t);
+    magDrawIron(0.016);
+    if (t < 1) requestAnimationFrame(step);
+    else if (done) done();
+  }
+  requestAnimationFrame(step);
+}
+function easeInQuad(t) { return t * t; }
+function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+function curPlayer() { return mag.players[mag.turn]; }
+function humanTurn() { return mag && (mag.demo || !curPlayer().isAI); }
+
+function startGame() {
+  magGen++;
+  var demo = cfg.mode === "demo";
+  var players = [];
+  if (demo) {
+    players = [{ name: "探索模式", color: "#f59e0b", fg: "#1a1206", hand: 0, isAI: false }];
+  } else if (cfg.count === 1) {
+    players = [
+      { name: "你", color: TEAMS[0].color, fg: TEAMS[0].fg, hand: stonesEach(2), isAI: false },
+      { name: "磁力 AI", color: TEAMS[1].color, fg: TEAMS[1].fg, hand: stonesEach(2), isAI: true }
+    ];
+  } else {
+    for (var i = 0; i < cfg.count; i++)
+      players.push({ name: TEAMS[i].name, color: TEAMS[i].color, fg: TEAMS[i].fg,
+                     hand: stonesEach(cfg.count), isAI: false });
+  }
+  mag = { demo: demo, players: players, placed: [],
+          turn: demo ? 0 : Math.floor(Math.random() * players.length),
+          busy: false, over: false, moves: 0, held: null, aiPiece: null, uid: 0,
+          bw: 0, bh: 0, W: 72, dragging: false, aiApproach: false, settle: null };
+  ironPts = null;
+  var board = $("magBoard");
+  board.innerHTML = '<canvas class="mag-iron" id="magIron" aria-hidden="true"></canvas>' +
+    '<div class="mag-ring off" id="magRing"><span class="knob"></span></div>';
+  buildTrays();
+  $("btnStash").classList.toggle("hidden", !demo);
+  $("btnClear").classList.toggle("hidden", !demo);
+  if (humanTurn()) magNewHeld();
+  magSync();
+  if (demo) magStatus("探索模式：放磁石，觀察鐵粉與吸斥");
+  else if (curPlayer().isAI) magStatus("磁力 AI 先手，看它怎麼放……");
+  else magStatus(curPlayer().name + " 先手：拖曳磁石、繞圈旋轉，看鐵粉與顫動判斷磁極");
+  requestAnimationFrame(magLayout);
+  if (!demo && curPlayer().isAI) magTimer(magAiTurn, 1050);
+}
+function buildTrays() {
+  var wrap = $("trays");
+  wrap.innerHTML = "";
+  mag.players.forEach(function (p, idx) {
+    var tray = document.createElement("div");
+    tray.className = "tray" + (mag.demo ? " demo-tray" : "");
+    tray.style.setProperty("--pc", p.color);
+    tray.id = "tray" + idx;
+    if (mag.demo) {
+      tray.textContent = "探索模式";
+    } else {
+      var dots = "";
+      for (var i = 0; i < p.hand; i++) dots += "<i></i>";
+      tray.innerHTML = '<span class="light"></span><span class="name">' + p.name +
+        '</span><span class="dots">' + dots + '</span><span class="count"></span>';
+    }
+    wrap.appendChild(tray);
+  });
+}
+function magLayout() {
+  if (!mag) return;
+  var board = $("magBoard");
+  mag.bw = board.clientWidth; mag.bh = board.clientHeight;
+  if (!mag.bw || !mag.bh) return;
+  mag.W = clamp(Math.min(mag.bw, mag.bh) * 0.24, 52, 150);
+  var canvas = $("magIron");
+  if (canvas) {
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(mag.bw * dpr);
+    canvas.height = Math.round(mag.bh * dpr);
+  }
+  var densF = prefs.density < 0 ? 0 : (DENSITY_F[prefs.density] || 1);
+  var nx = clamp(Math.round(clamp(Math.round(mag.bw / 27), 22, 58) * densF), 12, 96);
+  var ny = clamp(Math.round(clamp(Math.round(mag.bh / 27), 22, 58) * densF), 12, 96);
+  while (nx * ny > 3800) { nx = Math.round(nx * 0.92); ny = Math.round(ny * 0.92); }
+  if (nx !== ironNX || ny !== ironNY) { ironNX = nx; ironNY = ny; ironPts = null; }
+  magRenderAll();
+  magDrawIron(0);
+  magLoopStart();
+}
+window.addEventListener("resize", function () { if (mag) magLayout(); });
+
+function magRenderPiece(p) {
+  var W = mag.W * (p.scale || 1), H = W * 0.64;
+  p.el.style.width = W + "px"; p.el.style.height = H + "px";
+  p.el.style.opacity = p.opacity == null ? "" : p.opacity;
+  p.el.style.setProperty("--ang", (p.angle + (p.tremA || 0)) + "rad");
+  p.el.style.transform = "translate(" + (p.x * mag.bw - W / 2 + (p.tremX || 0)) + "px," +
+    (p.y * mag.bh - H / 2 + (p.tremY || 0)) + "px) rotate(" +
+    ((p.angle + (p.tremA || 0)) * 180 / Math.PI) + "deg)" +
+    " scale(" + (p.animScale || 1) + "," + ((p.animScale || 1) * (p.sy || 1)) + ")";
+}
+function magMakePiece(owner, x, y, angle) {
+  var shape = Math.floor(Math.random() * MAG_SHAPES.length);
+  var type = magRandomType(), t = MAG_TYPES[type];
+  var el = document.createElement("div");
+  el.className = "mag-piece";
+  el.innerHTML = magPieceHtml(shape, ++mag.uid, type);
+  $("magBoard").appendChild(el);
+  return { x: x, y: y, angle: angle, shape: shape, type: type,
+           strength: t.strength, field: t.field, scale: t.scale,
+           sy: 0.92 + Math.random() * 0.16, owner: owner, el: el,
+           animScale: 1, opacity: null, gone: false,
+           vx: 0, vy: 0, va: 0, mass: t.scale * t.scale,
+           fxNet: 0, fyNet: 0, tremX: 0, tremY: 0, tremA: 0,
+           boost: 1, fieldBoost: 1, clusterSize: 1 };
+}
+/* 手上磁石出生點：優先下方中央，但避開盤上已有磁石，不疊在上一顆上 */
+function magSpawnSpot() {
+  var cands = [[0.5, 0.72], [0.5, 0.28], [0.24, 0.5], [0.76, 0.5],
+               [0.3, 0.3], [0.7, 0.3], [0.3, 0.7], [0.7, 0.7], [0.5, 0.5]];
+  if (!mag.bw || !mag.placed.length) return cands[0];
+  var best = cands[0], bestD = -1;
+  cands.forEach(function (c) {
+    var minD = Infinity;
+    mag.placed.forEach(function (p) {
+      if (p.gone) return;
+      minD = Math.min(minD, Math.hypot((c[0] - p.x) * mag.bw, (c[1] - p.y) * mag.bh));
+    });
+    if (minD > bestD) { bestD = minD; best = c; }
+  });
+  return best;
+}
+function magNewHeld() {
+  var spot = magSpawnSpot();
+  mag.held = magMakePiece(mag.turn, spot[0], spot[1], -0.35 + Math.random() * 0.7);
+  mag.held.el.classList.add("held");
+  if (mag.bw) { magRenderPiece(mag.held); magHeldSync(); magLoopStart(); }
+}
+function magSync() {
+  if (!mag) return;
+  var p = curPlayer();
+  document.documentElement.style.setProperty("--pc", p.color);
+  $("magBoard").style.setProperty("--pc", p.color);
+  $("btnPlace").style.setProperty("--pc", p.color);
+  $("btnPlace").style.setProperty("--pfc", p.fg);
+  mag.players.forEach(function (pl, idx) {
+    var tray = $("tray" + idx);
+    if (!tray) return;
+    tray.classList.toggle("turn", !mag.over && mag.turn === idx);
+    if (!mag.demo) {
+      var dots = tray.querySelector(".dots").children;
+      /* 吸回的磁石可能超過起始數：圓點不足就補上 */
+      while (dots.length < pl.hand) tray.querySelector(".dots").appendChild(document.createElement("i"));
+      for (var i = 0; i < dots.length; i++)
+        dots[i].classList.toggle("gone", i >= pl.hand);
+      tray.querySelector(".count").textContent = "×" + pl.hand;
+    }
+  });
+  $("btnPlace").disabled = mag.over || mag.busy || !humanTurn() || !mag.held;
+  $("btnPlace").textContent = mag.demo ? "放下磁石"
+    : curPlayer().isAI ? "AI 思考中…" : curPlayer().name + " 放下磁石";
+}
+function magStatus(text) { $("status").textContent = text; }
+
+/* 磁極位置（px）：+x 端 N、-x 端 S */
+function magPoles(p) {
+  var cx = p.x * mag.bw, cy = p.y * mag.bh;
+  var dx = Math.cos(p.angle) * MAG_POLE_OFF * mag.W * (p.scale || 1);
+  var dy = Math.sin(p.angle) * MAG_POLE_OFF * mag.W * (p.scale || 1);
+  return [{ x: cx + dx, y: cy + dy, pole: "N" }, { x: cx - dx, y: cy - dy, pole: "S" }];
+}
+var MAG_CIRCLE = [];
+for (var mci = 0; mci < 28; mci++)
+  MAG_CIRCLE.push([Math.cos(mci / 28 * Math.PI * 2), Math.sin(mci / 28 * Math.PI * 2)]);
+function magEllipse(p) {
+  return { x: p.x * mag.bw, y: p.y * mag.bh,
+           a: mag.W * 0.48 * (p.scale || 1),
+           b: mag.W * 0.305 * (p.scale || 1) * (p.sy || 1),
+           cos: Math.cos(p.angle), sin: Math.sin(p.angle) };
+}
+function magBoundaryIn(P, Q, tol) {
+  var qa = Q.a + tol, qb = Q.b + tol;
+  for (var i = 0; i < MAG_CIRCLE.length; i++) {
+    var lx = MAG_CIRCLE[i][0] * P.a, ly = MAG_CIRCLE[i][1] * P.b;
+    var dx = P.x + lx * P.cos - ly * P.sin - Q.x;
+    var dy = P.y + lx * P.sin + ly * P.cos - Q.y;
+    var qx = dx * Q.cos + dy * Q.sin, qy = -dx * Q.sin + dy * Q.cos;
+    if ((qx / qa) * (qx / qa) + (qy / qb) * (qy / qb) <= 1) return true;
+  }
+  return false;
+}
+function magContact(cand, other) {
+  var A = magEllipse(cand), B = magEllipse(other), tol = 2.5;
+  if (Math.hypot(A.x - B.x, A.y - B.y) > A.a + B.a + tol) return false;
+  return magBoundaryIn(A, B, tol) || magBoundaryIn(B, A, tol);
+}
+function magEffStrength(p) { return (p.strength || 1) * (p.boost || 1); }
+function magEffField(p) { return (p.field || 1) * (p.fieldBoost || 1); }
+function magCharge(p) { return magEffStrength(p) * (0.8 + 0.2 * magEffField(p)); }
+function magPair(cand, other) {
+  var sFac = Math.sqrt(magEffStrength(cand) * magEffStrength(other));
+  var fFac = (magEffField(cand) + magEffField(other)) / 2;
+  var minOpp = Infinity, minSame = Infinity, score = 0;
+  var cp = magPoles(cand), op = magPoles(other), R = mag.W * 0.9 * fFac;
+  cp.forEach(function (a) {
+    op.forEach(function (b) {
+      var dx = a.x - b.x, dy = a.y - b.y;
+      var d = Math.max(6, Math.hypot(dx, dy));
+      var w = sFac / (1 + (d / R) * (d / R));
+      if (a.pole !== b.pole) { minOpp = Math.min(minOpp, d); score += w; }
+      else { minSame = Math.min(minSame, d); score -= w; }
+    });
+  });
+  return { minOpp: minOpp, minSame: minSame, score: score,
+           contact: magContact(cand, other),
+           centerDist: Math.hypot((cand.x - other.x) * mag.bw, (cand.y - other.y) * mag.bh),
+           snapD: 0.92 * mag.W * fFac,
+           overlapD: MAG_OVERLAP_D * mag.W * ((cand.scale || 1) + (other.scale || 1)) / 2 };
+}
+function magSupport(p, ux, uy) {
+  var e = magEllipse(p);
+  var lx = ux * e.cos + uy * e.sin, ly = -ux * e.sin + uy * e.cos;
+  return 1 / Math.sqrt((lx / e.a) * (lx / e.a) + (ly / e.b) * (ly / e.b));
+}
+/* 貼成一塊的磁石（連通元件）給磁力／磁場加乘，物理、預覽、鐵粉、AI 共用 */
+function magUpdateClusters() {
+  if (!mag || !mag.bw) return;
+  var list = mag.placed.filter(function (p) { return !p.gone; });
+  var parent = list.map(function (_, i) { return i; });
+  function find(i) {
+    while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; }
+    return i;
+  }
+  for (var i = 0; i < list.length; i++) for (var j = i + 1; j < list.length; j++) {
+    var A = list[i], B = list[j];
+    var dx = (B.x - A.x) * mag.bw, dy = (B.y - A.y) * mag.bh;
+    var d = Math.hypot(dx, dy);
+    if (d > mag.W * 1.6) continue;
+    var ux = d > 0.001 ? dx / d : 1, uy = d > 0.001 ? dy / d : 0;
+    var touch = magSupport(A, ux, uy) + magSupport(B, ux, uy);
+    if (d <= touch + MAG_CLUMP_GAP * mag.W) {
+      var ra = find(i), rb = find(j);
+      if (ra !== rb) parent[ra] = rb;
+    }
+  }
+  var sizes = {};
+  list.forEach(function (_, i) { var r = find(i); sizes[r] = (sizes[r] || 0) + 1; });
+  list.forEach(function (p, i) {
+    var n = sizes[find(i)] || 1;
+    p.clusterSize = n;
+    p.boost = Math.min(MAG_BOOST_MAX, 1 + MAG_BOOST_PER * (n - 1));
+    p.fieldBoost = Math.min(MAG_FIELD_MAX, 1 + MAG_FIELD_PER * (n - 1));
+  });
+}
+function magPolePts(p) {
+  var cx = p.x * mag.bw, cy = p.y * mag.bh, q = magCharge(p);
+  var dx = Math.cos(p.angle) * MAG_POLE_OFF * mag.W * (p.scale || 1);
+  var dy = Math.sin(p.angle) * MAG_POLE_OFF * mag.W * (p.scale || 1);
+  return [{ x: cx + dx, y: cy + dy, q: q }, { x: cx - dx, y: cy - dy, q: -q }];
+}
+function magBodies() {
+  var list = mag.placed.filter(function (p) { return !p.gone; });
+  if (mag.held) list.push(mag.held);
+  if (mag.aiPiece) list.push(mag.aiPiece);
+  return list;
+}
+/* 推進一小步物理（只在放下後結算）；回傳新成立的「接觸且吸力主導」連結 */
+function magStep(dt) {
+  magUpdateClusters();
+  var bodies = mag.placed.filter(function (p) { return !p.gone; });
+  var n = bodies.length, i, j;
+  var wFac = mag.W / 72, K = MAG_K * wFac * wFac, soft = MAG_SOFT * mag.W;
+  var staticA = MAG_STATIC_A * wFac, kinDecel = MAG_KIN_DECEL * wFac;
+  var F = bodies.map(function () { return { fx: 0, fy: 0, t: 0 }; });
+  var poles = bodies.map(magPolePts);
+  for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) {
+    var A = bodies[i], B = bodies[j];
+    poles[i].forEach(function (a) {
+      poles[j].forEach(function (b) {
+        var dx = a.x - b.x, dy = a.y - b.y;
+        var d2 = dx * dx + dy * dy + soft * soft;
+        var m = K * a.q * b.q / (d2 * Math.sqrt(d2));
+        var fx = dx * m, fy = dy * m;
+        var fl = Math.hypot(fx, fy), cap = 1150 * wFac * wFac;
+        if (fl > cap) { fx *= cap / fl; fy *= cap / fl; }
+        F[i].fx += fx; F[i].fy += fy;
+        F[i].t += (a.x - A.x * mag.bw) * fy - (a.y - A.y * mag.bh) * fx;
+        F[j].fx -= fx; F[j].fy -= fy;
+        F[j].t += (b.x - B.x * mag.bw) * (-fy) - (b.y - B.y * mag.bh) * (-fx);
+      });
+    });
+    /* 已吸成一串的磁石彼此黏著：接觸距離外彈簧拉回，不散開 */
+    var st = mag.settle;
+    if (st && st.phase === "cling" && st.cluster &&
+        st.cluster.indexOf(A) >= 0 && st.cluster.indexOf(B) >= 0) {
+      var cdx = (B.x - A.x) * mag.bw, cdy = (B.y - A.y) * mag.bh;
+      var cd = Math.hypot(cdx, cdy) || 1;
+      var target = magSupport(A, cdx / cd, cdy / cd) + magSupport(B, cdx / cd, cdy / cd);
+      if (cd > target) {
+        var pull = Math.min(2600 * wFac, (cd - target) * 90 * wFac);
+        F[i].fx += cdx / cd * pull * A.mass; F[i].fy += cdy / cd * pull * A.mass;
+        F[j].fx -= cdx / cd * pull * B.mass; F[j].fy -= cdy / cd * pull * B.mass;
+      }
+    }
+  }
+  bodies.forEach(function (p, idx) {
+    var ax = F[idx].fx / p.mass, ay = F[idx].fy / p.mass;
+    p.fxNet = ax; p.fyNet = ay;
+    var ea = mag.W * 0.48 * (p.scale || 1), eb = mag.W * 0.305 * (p.scale || 1);
+    var inertia = p.mass * (ea * ea + eb * eb) / 4 * 1.7;
+    var aa = F[idx].t / inertia;
+    var sp = Math.hypot(p.vx, p.vy), aMag = Math.hypot(ax, ay);
+    if (sp < 7 * wFac && aMag < staticA) { p.vx *= 0.6; p.vy *= 0.6; }
+    else {
+      p.vx += ax * dt; p.vy += ay * dt;
+      var s2 = Math.hypot(p.vx, p.vy);
+      if (s2 > 0) {
+        var dec = Math.min(s2, kinDecel * dt);
+        p.vx -= p.vx / s2 * dec; p.vy -= p.vy / s2 * dec;
+      }
+      var damp = Math.exp(-1.7 * dt); p.vx *= damp; p.vy *= damp;
+    }
+    if (Math.abs(p.va) < 0.08 && Math.abs(aa) < 5) p.va *= 0.6;
+    else {
+      p.va += aa * dt;
+      p.va *= Math.exp(-(Math.abs(p.va) < 0.35 ? 10 : 6.2) * dt);
+      p.va = clamp(p.va, -2.6, 2.6);
+    }
+    var vmax = 520 * wFac, s3 = Math.hypot(p.vx, p.vy);
+    if (s3 > vmax) { p.vx *= vmax / s3; p.vy *= vmax / s3; }
+    p.x += p.vx * dt / mag.bw; p.y += p.vy * dt / mag.bh;
+    p.angle += p.va * dt;
+    var nx = (p.x - 0.5) / 0.455, ny = (p.y - 0.5) / 0.455;
+    var r = Math.hypot(nx, ny);
+    if (r > 1) {
+      nx /= r; ny /= r;
+      p.x = 0.5 + nx * 0.455; p.y = 0.5 + ny * 0.455;
+      var vn = p.vx * nx + p.vy * ny;
+      if (vn > 0) { p.vx -= 1.35 * vn * nx; p.vy -= 1.35 * vn * ny; p.va *= 0.6; }
+    }
+  });
+  /* 碰撞：分離＋衝量交換（依質量），切向摩擦帶出旋轉——推擠連鎖靠這裡傳遞 */
+  for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) {
+    var P = bodies[i], Q = bodies[j];
+    var dx2 = (Q.x - P.x) * mag.bw, dy2 = (Q.y - P.y) * mag.bh;
+    var d = Math.hypot(dx2, dy2) || 0.001, ux = dx2 / d, uy = dy2 / d;
+    var rr = magSupport(P, ux, uy) + magSupport(Q, ux, uy);
+    if (d >= rr) continue;
+    var pen = rr - d;
+    var ima = 1 / P.mass, imb = 1 / Q.mass, tot = ima + imb;
+    P.x -= ux * pen * ima / tot / mag.bw; P.y -= uy * pen * ima / tot / mag.bh;
+    Q.x += ux * pen * imb / tot / mag.bw; Q.y += uy * pen * imb / tot / mag.bh;
+    var rvx = Q.vx - P.vx, rvy = Q.vy - P.vy, vn2 = rvx * ux + rvy * uy;
+    if (vn2 < 0) {
+      var imp = -(1 + 0.35) * vn2 / tot;
+      P.vx -= imp * ima * ux; P.vy -= imp * ima * uy;
+      Q.vx += imp * imb * ux; Q.vy += imp * imb * uy;
+      var vt = rvx * (-uy) + rvy * ux;
+      P.va += vt * 0.004;
+      Q.va -= vt * 0.004;
+    }
+  }
+  var links = [];
+  for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) {
+    var U = bodies[i], V = bodies[j];
+    var cdist = Math.hypot((U.x - V.x) * mag.bw, (U.y - V.y) * mag.bh);
+    if (cdist > mag.W * 1.3) continue;
+    var pr = magPair(U, V);
+    if (pr.contact && pr.score > MAG_SNAP_THR) links.push([U, V]);
+  }
+  return links;
+}
+function magProbe(cand) {
+  var wFac = mag.W / 72, K = MAG_K * wFac * wFac, soft = MAG_SOFT * mag.W;
+  var fx = 0, fy = 0, nearest = Infinity, overlap = false;
+  var cp = magPolePts(cand);
+  mag.placed.forEach(function (q) {
+    if (q === cand || q.gone) return;
+    var pr = magPair(cand, q);
+    nearest = Math.min(nearest, pr.centerDist);
+    if (pr.centerDist < pr.overlapD) overlap = true;
+    magPolePts(q).forEach(function (b) {
+      cp.forEach(function (a) {
+        var dx = a.x - b.x, dy = a.y - b.y;
+        var d2 = dx * dx + dy * dy + soft * soft;
+        var m = K * a.q * b.q * MAG_KIN_SCALE / (d2 * Math.sqrt(d2));
+        fx += dx * m; fy += dy * m;
+      });
+    });
+  });
+  return { ax: fx / cand.mass, ay: fy / cand.mass, nearest: nearest, overlap: overlap };
+}
+/* 放下前預覽：力照算，只寫顫動提示，位置角度一律不動 */
+function magPreviewForces(kin) {
+  magUpdateClusters();
+  var wFac = mag.W / 72, K = MAG_K * wFac * wFac, soft = MAG_SOFT * mag.W;
+  var cap = 1150 * wFac * wFac, maxA = 0;
+  var kp = magPolePts(kin);
+  kin.fxNet = 0; kin.fyNet = 0;
+  mag.placed.forEach(function (p) {
+    if (p.gone) { p.fxNet = 0; p.fyNet = 0; return; }
+    var fx = 0, fy = 0;
+    magPolePts(p).forEach(function (b) {
+      kp.forEach(function (a) {
+        var dx = b.x - a.x, dy = b.y - a.y;
+        var d2 = dx * dx + dy * dy + soft * soft;
+        var m = K * a.q * b.q * MAG_KIN_SCALE / (d2 * Math.sqrt(d2));
+        var px = dx * m, py = dy * m;
+        var fl = Math.hypot(px, py);
+        if (fl > cap) { px *= cap / fl; py *= cap / fl; }
+        fx += px; fy += py;
+      });
+    });
+    p.fxNet = fx / p.mass; p.fyNet = fy / p.mass;
+    kin.fxNet -= fx / kin.mass; kin.fyNet -= fy / kin.mass;
+    maxA = Math.max(maxA, Math.hypot(p.fxNet, p.fyNet));
+  });
+  maxA = Math.max(maxA, Math.hypot(kin.fxNet, kin.fyNet));
+  return maxA > 26 * wFac;
+}
+function magAnyMoving() {
+  return mag.placed.some(function (p) {
+    return !p.gone && (Math.hypot(p.vx, p.vy) > 8 || Math.abs(p.va) > 0.1);
+  });
+}
+function magTremble(now) {
+  var wFac = mag.W / 72;
+  magBodies().forEach(function (p) {
+    var a = Math.hypot(p.fxNet || 0, p.fyNet || 0);
+    var sp = Math.hypot(p.vx || 0, p.vy || 0);
+    if (sp < 10 * wFac && a > 26 * wFac) {
+      var amp = Math.min(2.4 * wFac, (a - 26 * wFac) / (70 * wFac) * wFac);
+      var ph = p.x * 37 + p.y * 53;
+      p.tremX = p.fxNet / a * amp * Math.sin(now * 0.085 + ph);
+      p.tremY = p.fyNet / a * amp * Math.sin(now * 0.085 + ph);
+      p.tremA = amp * 0.009 / wFac * Math.sin(now * 0.11 + ph);
+    } else { p.tremX = 0; p.tremY = 0; p.tremA = 0; }
+  });
+}
+function magRenderAll() {
+  if (!mag || !mag.bw) return;
+  mag.placed.forEach(magRenderPiece);
+  if (mag.held) magRenderPiece(mag.held);
+  if (mag.aiPiece) magRenderPiece(mag.aiPiece);
+  magHeldSync();
+}
+function magLoopStart() {
+  if (magLoop.raf || !mag) return;
+  magLoop.last = performance.now();
+  magLoop.raf = requestAnimationFrame(magLoopFrame);
+}
+function magLoopFrame(now) {
+  magLoop.raf = 0;
+  if (!mag || !mag.bw) return;
+  var dt = clamp((now - magLoop.last) / 1000, 0.001, 0.033);
+  magLoop.last = now;
+  if (mag.settle) { magSettleFrame(dt, now); return; }
+  var kin = mag.aiApproach && mag.aiPiece ? mag.aiPiece
+          : humanTurn() && !mag.busy && !mag.over ? mag.held : null;
+  var previewActive = kin ? magPreviewForces(kin) : false;
+  if (!kin && magAnyMoving()) {
+    for (var i = 0; i < 3; i++) magStep(dt / 3);
+  }
+  magTremble(now);
+  magRenderAll();
+  magDrawIron(dt);
+  if (mag.dragging || mag.aiApproach || magAnyMoving() || ironMoving > 0.02 || previewActive)
+    magLoopStart();
+  else {
+    magBodies().forEach(function (p) {
+      p.tremX = 0; p.tremY = 0; p.tremA = 0; p.fxNet = 0; p.fyNet = 0;
+    });
+    magRenderAll();
+    magDrawIron(0);
+  }
+}
+/* 旋轉圈同步：圈繞手上磁石，把手在目前方向，圖層最上方 */
+function magHeldSync() {
+  var ring = $("magRing");
+  if (!ring) return;
+  if (!mag || !mag.held || !humanTurn() || mag.over || mag.busy || !mag.bw) {
+    ring.classList.add("off");
+    return;
+  }
+  var r = mag.W * 0.98;
+  ring.style.width = r * 2 + "px"; ring.style.height = r * 2 + "px";
+  ring.style.left = (mag.held.x * mag.bw - r) + "px";
+  ring.style.top = (mag.held.y * mag.bh - r) + "px";
+  ring.querySelector(".knob").style.transform =
+    "translate(" + Math.cos(mag.held.angle) * r + "px," + Math.sin(mag.held.angle) * r + "px)";
+  ring.classList.remove("off");
+}
+
+/* ---------- 鐵粉盤 ----------
+   鐵粉有自己的位置與速度：無磁場時散亂淡淡的；磁場出現時沿磁場線
+   排列變長變亮，並被拉向磁場強處遷移聚集——異極間連成橋、同極間
+   中點磁場抵消，鐵粉散向兩極留空隙。手上與移動中的磁石也算，
+   拖曳／旋轉時即時預覽。吸成一塊的加乘也算進來。 */
+function magIronInit() {
+  if (ironPts) return;
+  ironPts = [];
+  var nx = ironNX || 30, ny = ironNY || 38;
+  for (var i = 0; i < nx; i++) for (var j = 0; j < ny; j++) {
+    var hx = (i + 0.5 + (Math.random() - 0.5) * 0.8) / nx;
+    var hy = (j + 0.5 + (Math.random() - 0.5) * 0.8) / ny;
+    ironPts.push({ x: hx, y: hy, hx: hx, hy: hy, vx: 0, vy: 0,
+                   a0: Math.random() * Math.PI, len: 0.75 + Math.random() * 0.55 });
+  }
+}
+function magDrawIron(dt) {
+  if (!mag || !mag.bw || !mag.bh) return;
+  var canvas = $("magIron");
+  if (!canvas || !canvas.width) return;
+  magIronInit();
+  var ctx = canvas.getContext("2d");
+  var dpr = canvas.width / mag.bw;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, mag.bw, mag.bh);
+  var light = isLightMode();
+  if (prefs.density < 0) { /* 鐵粉「無」：盤面不留任何鐵粉，磁力線照常可開 */
+    ironMoving = 0;
+    if (fieldLinesActive()) {
+      magUpdateClusters();
+      var nonePoles = [];
+      magBodies().forEach(function (p) {
+        var pp = magPolePts(p); nonePoles.push(pp[0]); nonePoles.push(pp[1]);
+      });
+      magDrawFieldLines(ctx, nonePoles, light);
+    }
+    return;
+  }
+  var s = mag.W / 72; /* 盤面放大時鐵粉行為等比縮放 */
+  magUpdateClusters();
+  var poles = [];
+  magBodies().forEach(function (p) {
+    var pp = magPolePts(p);
+    poles.push(pp[0]); poles.push(pp[1]);
+  });
+  var buckets = [[], [], [], []];
+  var maxSpeed = 0;
+  var reg = 210 * s * s;
+  var migK = 9000000000 * Math.pow(s, 5);
+  ironPts.forEach(function (pt) {
+    var px = pt.x * mag.bw, py = pt.y * mag.bh;
+    var fx = 0, fy = 0, mx = 0, my = 0, i, dx, dy, d2, den;
+    var jxx = 0, jxy = 0, jyy = 0;
+    for (i = 0; i < poles.length; i++) {
+      dx = px - poles[i].x; dy = py - poles[i].y;
+      d2 = dx * dx + dy * dy + reg;
+      den = poles[i].q / (d2 * Math.sqrt(d2));
+      fx += dx * den; fy += dy * den;
+      var inv5 = den / (poles[i].q * d2);
+      jxx += poles[i].q * (den / poles[i].q - 3 * dx * dx * inv5);
+      jxy += poles[i].q * (-3 * dx * dy * inv5);
+      jyy += poles[i].q * (den / poles[i].q - 3 * dy * dy * inv5);
+    }
+    mx = migK * (jxx * fx + jxy * fy);
+    my = migK * (jxy * fx + jyy * fy);
+    if (dt > 0) {
+      mx += (pt.hx * mag.bw - px) * 22;
+      my += (pt.hy * mag.bh - py) * 22;
+      pt.vx = (pt.vx + mx * dt) * Math.exp(-6 * dt);
+      pt.vy = (pt.vy + my * dt) * Math.exp(-6 * dt);
+      var spd = Math.hypot(pt.vx, pt.vy), cap = 95 * s;
+      if (spd > cap) { pt.vx *= cap / spd; pt.vy *= cap / spd; spd = cap; }
+      maxSpeed = Math.max(maxSpeed, spd);
+      pt.x += pt.vx * dt / mag.bw;
+      pt.y += pt.vy * dt / mag.bh;
+      var ox = (pt.x - pt.hx) * mag.bw, oy = (pt.y - pt.hy) * mag.bh;
+      var od = Math.hypot(ox, oy), maxOff = 16 * s;
+      if (od > maxOff) {
+        pt.x = pt.hx + ox / od * maxOff / mag.bw;
+        pt.y = pt.hy + oy / od * maxOff / mag.bh;
+      }
+      px = pt.x * mag.bw; py = pt.y * mag.bh;
+    }
+    var m = Math.hypot(fx, fy);
+    var t = m / (m + 0.00034 / (s * s));
+    var ux, uy;
+    if (m > 1e-9) {
+      ux = fx / m * t + Math.cos(pt.a0) * (1 - t) * 0.85;
+      uy = fy / m * t + Math.sin(pt.a0) * (1 - t) * 0.85;
+      var ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
+    } else { ux = Math.cos(pt.a0); uy = Math.sin(pt.a0); }
+    var len = (2.6 + t * 7.2) * pt.len * (0.72 + 0.28 * s) *
+      clamp(1 / Math.sqrt(DENSITY_F[prefs.density] || 1), 0.66, 1.18);
+    var b = t < 0.12 ? 0 : t < 0.36 ? 1 : t < 0.66 ? 2 : 3;
+    buckets[b].push(px - ux * len / 2, py - uy * len / 2,
+                    px + ux * len / 2, py + uy * len / 2);
+  });
+  if (dt > 0) ironMoving = maxSpeed;
+  var alphas = light ? [0.24, 0.48, 0.72, 0.95] : [0.16, 0.36, 0.60, 0.88];
+  var widths = [1, 1.15, 1.4, 1.7];
+  ctx.lineCap = "round";
+  for (var b = 0; b < 4; b++) {
+    if (!buckets[b].length) continue;
+    ctx.strokeStyle = light ? "rgba(52,45,32," + alphas[b] + ")"
+                            : "rgba(203,213,225," + alphas[b] + ")";
+    ctx.lineWidth = widths[b] * (0.8 + 0.2 * s);
+    ctx.beginPath();
+    var seg = buckets[b];
+    for (var i = 0; i < seg.length; i += 4) {
+      ctx.moveTo(seg[i], seg[i + 1]);
+      ctx.lineTo(seg[i + 2], seg[i + 3]);
+    }
+    ctx.stroke();
+  }
+  if (fieldLinesActive()) magDrawFieldLines(ctx, poles, light);
+}
+/* 磁力線（探索模式開關）：從每顆磁石 N 極周圍出發，沿磁場方向
+   一步步積分到 S 極或盤緣，箭頭標方向——方向性比鐵粉更具體。
+   磁石本體內不畫線，線從磁石邊緣穿出。 */
+function magDrawFieldLines(ctx, poles, light) {
+  var bodies = magBodies();
+  if (!bodies.length || !poles.length) return;
+  var s = mag.W / 72, reg = 210 * s * s;
+  var stepLen = clamp(mag.W * 0.11, 5, 11);
+  var col = light ? "rgba(29,78,216,.55)" : "rgba(125,211,252,.58)";
+  var colArrow = light ? "rgba(29,78,216,.85)" : "rgba(165,243,252,.9)";
+  function fieldAt(x, y) {
+    var fx = 0, fy = 0;
+    for (var i = 0; i < poles.length; i++) {
+      var dx = x - poles[i].x, dy = y - poles[i].y;
+      var d2 = dx * dx + dy * dy + reg;
+      var den = poles[i].q / (d2 * Math.sqrt(d2));
+      fx += dx * den; fy += dy * den;
+    }
+    return [fx, fy];
+  }
+  function insideBody(x, y) {
+    for (var i = 0; i < bodies.length; i++) {
+      var e = magEllipse(bodies[i]);
+      var dx = x - e.x, dy = y - e.y;
+      if (Math.abs(dx) > e.a + 4 || Math.abs(dy) > e.b + e.a) continue;
+      var qx = dx * e.cos + dy * e.sin, qy = -dx * e.sin + dy * e.cos;
+      if ((qx / e.a) * (qx / e.a) + (qy / e.b) * (qy / e.b) < 0.96) return true;
+    }
+    return false;
+  }
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = col;
+  ctx.lineCap = "round";
+  /* 種子放在磁石中垂線上、不同距離處，往前追到 S 極、往回追到 N 極，
+     得到大小不同的完整迴圈（從 N 極周圍撒種子多半只得到貼身小圈）。 */
+  var Ls = bodies.length > 10 ? [0.8, 1.5]
+         : bodies.length > 6 ? [0.7, 1.2, 2.0]
+         : [0.62, 0.92, 1.35, 2.0];
+  function trace(x, y, dirSign, stopQ) {
+    var pts = [];
+    for (var step = 0; step < 230; step++) {
+      var f = fieldAt(x, y), m = Math.hypot(f[0], f[1]);
+      if (m < 1e-7) break;
+      x += dirSign * f[0] / m * stepLen;
+      y += dirSign * f[1] / m * stepLen;
+      if (x < 3 || y < 3 || x > mag.bw - 3 || y > mag.bh - 3) break;
+      pts.push([x, y]);
+      var done = false;
+      for (var j = 0; j < poles.length; j++) {
+        if ((stopQ > 0 ? poles[j].q > 0 : poles[j].q < 0) && step > 5 &&
+            Math.hypot(x - poles[j].x, y - poles[j].y) < mag.W * 0.16) { done = true; break; }
+      }
+      if (done) break;
+    }
+    return pts;
+  }
+  bodies.forEach(function (body) {
+    var cx = body.x * mag.bw, cy = body.y * mag.bh;
+    var px = -Math.sin(body.angle), py = Math.cos(body.angle);
+    Ls.forEach(function (L) {
+      [-1, 1].forEach(function (side) {
+        var sx = cx + px * side * L * mag.W * (body.scale || 1);
+        var sy = cy + py * side * L * mag.W * (body.scale || 1);
+        if (sx < 4 || sy < 4 || sx > mag.bw - 4 || sy > mag.bh - 4) return;
+        var fwd = trace(sx, sy, 1, -1);
+        var back = trace(sx, sy, -1, 1).reverse();
+        var pts = back.concat([[sx, sy]], fwd);
+        if (pts.length < 6) return;
+        ctx.beginPath();
+        var pen = false;
+        pts.forEach(function (pt) {
+          if (insideBody(pt[0], pt[1])) { pen = false; return; }
+          if (!pen) { ctx.moveTo(pt[0], pt[1]); pen = true; }
+          else ctx.lineTo(pt[0], pt[1]);
+        });
+        ctx.stroke();
+        ctx.fillStyle = colArrow;
+        for (var ai = 9; ai < pts.length - 2; ai += 15) {
+          var p0 = pts[ai], p1 = pts[ai + 2];
+          if (insideBody(p0[0], p0[1])) continue;
+          var ang = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
+          var ah = 6.5;
+          ctx.beginPath();
+          ctx.moveTo(p0[0] + Math.cos(ang) * ah, p0[1] + Math.sin(ang) * ah);
+          ctx.lineTo(p0[0] + Math.cos(ang + 2.55) * ah, p0[1] + Math.sin(ang + 2.55) * ah);
+          ctx.lineTo(p0[0] + Math.cos(ang - 2.55) * ah, p0[1] + Math.sin(ang - 2.55) * ah);
+          ctx.closePath();
+          ctx.fill();
+        }
+      });
+    });
+  });
+}
+function magClampArena(p) {
+  var dx = (p.x - 0.5) / 0.455, dy = (p.y - 0.5) / 0.455;
+  var r = Math.hypot(dx, dy);
+  if (r > 1) { p.x = 0.5 + dx / r * 0.455; p.y = 0.5 + dy / r * 0.455; }
+  return p;
+}
+
+/* 手勢：按住磁石拖曳移動；手指在磁石周圍的圈上滑動旋轉；點遠處移過去；
+   輕點磁石旁的小圓點（旋轉把手）直接放下（重置只用下方按鈕，避免連點時磁石跟著移）；
+   探索模式點盤上磁石可拿起。 */
+(function () {
+  var board = $("magBoard");
+  var drag = null;
+  function canDrag() {
+    return mag && !mag.over && !mag.busy && humanTurn() && mag.held && mag.bw;
+  }
+  function boardPos(e) {
+    var rect = board.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top,
+             w: rect.width, h: rect.height };
+  }
+  function moveHeldTo(pos) {
+    var prevX = mag.held.x * mag.bw, prevY = mag.held.y * mag.bh;
+    var now = performance.now();
+    mag.held.x = pos.x / pos.w + drag.offX;
+    mag.held.y = pos.y / pos.h + drag.offY;
+    magClampArena(mag.held);
+    if (mag.placed.length && navigator.vibrate) {
+      var probe = magProbe(mag.held);
+      if (Math.hypot(probe.ax, probe.ay) > 310 && now - (drag.lastVib || 0) > 140) {
+        drag.lastVib = now;
+        navigator.vibrate(8);
+      }
+    }
+    if (drag.lastT) {
+      var dt = Math.max(8, now - drag.lastT) / 1000;
+      mag.held.vx = (mag.held.x * mag.bw - prevX) / dt;
+      mag.held.vy = (mag.held.y * mag.bh - prevY) / dt;
+    }
+    drag.lastT = now;
+    magRenderAll(); magLoopStart();
+  }
+  board.addEventListener("pointerdown", function (e) {
+    if (!canDrag() || drag) return;
+    var pos = boardPos(e);
+    var hx = mag.held.x * mag.bw, hy = mag.held.y * mag.bh;
+    var dx = pos.x - hx, dy = pos.y - hy, d = Math.hypot(dx, dy);
+    var bodyR = mag.W * 0.62 * (mag.held.scale || 1);
+    /* 探索：點到盤上磁石就拿起它（手上未放的先收起） */
+    if (mag.demo && d > mag.W * 1.32) {
+      var pick = null, pickD = Infinity;
+      mag.placed.forEach(function (p) {
+        var pd = Math.hypot(pos.x - p.x * mag.bw, pos.y - p.y * mag.bh);
+        if (pd < mag.W * 0.62 * (p.scale || 1) && pd < pickD) { pick = p; pickD = pd; }
+      });
+      if (pick) {
+        mag.held.el.remove();
+        mag.placed.splice(mag.placed.indexOf(pick), 1);
+        pick.vx = 0; pick.vy = 0; pick.va = 0; pick.gone = false;
+        pick.el.classList.add("held");
+        mag.held = pick;
+        magStatus("拿起磁石了：拖曳移動、繞圈旋轉，放下看它怎麼反應");
+        beep(740, .06);
+        hx = mag.held.x * mag.bw; hy = mag.held.y * mag.bh;
+        dx = pos.x - hx; dy = pos.y - hy; d = Math.hypot(dx, dy);
+        bodyR = mag.W * 0.62 * (mag.held.scale || 1);
+      }
+    }
+    /* 小圓點＝旋轉圈把手：輕點放下，拖著滑才是旋轉 */
+    var ringR = mag.W * 0.98;
+    var knobD = Math.hypot(pos.x - (hx + Math.cos(mag.held.angle) * ringR),
+                           pos.y - (hy + Math.sin(mag.held.angle) * ringR));
+    var tapInfo = { startX: pos.x, startY: pos.y, startT: performance.now(),
+                    knobTap: knobD <= Math.max(24, mag.W * 0.36) };
+    if (d > bodyR && d <= mag.W * 1.32) {
+      drag = { id: e.pointerId, mode: "rotate",
+               startPtr: Math.atan2(dy, dx), startAng: mag.held.angle,
+               lastTick: mag.held.angle };
+    } else {
+      drag = { id: e.pointerId, mode: "move",
+               offX: d <= bodyR ? mag.held.x - pos.x / pos.w : 0,
+               offY: d <= bodyR ? mag.held.y - pos.y / pos.h : 0 };
+    }
+    drag.startX = tapInfo.startX; drag.startY = tapInfo.startY;
+    drag.startT = tapInfo.startT; drag.knobTap = tapInfo.knobTap;
+    mag.dragging = true;
+    if (drag.mode === "move") moveHeldTo(pos);
+    magLoopStart();
+    try { board.setPointerCapture(e.pointerId); } catch (err) { /* 忽略 */ }
+    e.preventDefault();
+  });
+  board.addEventListener("pointermove", function (e) {
+    if (!canDrag() || !drag || e.pointerId !== drag.id) return;
+    var pos = boardPos(e);
+    if (drag.mode === "rotate") {
+      var hx = mag.held.x * mag.bw, hy = mag.held.y * mag.bh;
+      var ang = Math.atan2(pos.y - hy, pos.x - hx);
+      var delta = ang - drag.startPtr;
+      while (delta > Math.PI) delta -= Math.PI * 2;
+      while (delta < -Math.PI) delta += Math.PI * 2;
+      mag.held.angle = drag.startAng + delta;
+      if (Math.abs(mag.held.angle - drag.lastTick) >= Math.PI / 6) {
+        drag.lastTick = mag.held.angle;
+        if (navigator.vibrate) navigator.vibrate(4);
+      }
+      magRenderAll(); magLoopStart();
+    } else moveHeldTo(pos);
+    e.preventDefault();
+  });
+  ["pointerup", "pointercancel"].forEach(function (ev) {
+    board.addEventListener(ev, function (e) {
+      var done = drag && e.pointerId === drag.id ? drag : null;
+      if (done) drag = null;
+      if (mag) {
+        mag.dragging = false;
+        if (mag.held) { mag.held.vx = 0; mag.held.vy = 0; }
+        magLoopStart();
+      }
+      if (!done || ev !== "pointerup" || !canDrag()) return;
+      var pos = boardPos(e);
+      var moved = Math.hypot(pos.x - done.startX, pos.y - done.startY);
+      var dur = performance.now() - done.startT;
+      /* 輕點小圓點：放下磁石（對戰與探索相同） */
+      if (done.knobTap && moved < 12 && dur < 600) magResolve(mag.turn, mag.held);
+    });
+  });
+})();
+$("btnPlace").addEventListener("click", function () {
+  if (!mag || mag.over || mag.busy || !humanTurn() || !mag.held) return;
+  magResolve(mag.turn, mag.held);
+});
+$("btnStash").addEventListener("click", function () {
+  if (!mag || !mag.demo || mag.busy || !mag.held) return;
+  mag.held.el.remove(); mag.held = null;
+  magNewHeld(); magSync(); magLoopStart();
+  magStatus("換一顆磁石：大小不同，磁力與磁場範圍也不同");
+  beep(660, .06);
+});
+function magResetDemo() {
+  if (!mag || !mag.demo || mag.busy) return;
+  mag.placed.forEach(function (p) { p.el.remove(); });
+  mag.placed = [];
+  magUpdateClusters(); magRenderAll(); magDrawIron(0); magLoopStart();
+  magStatus("盤面重置——重新放磁石觀察吧");
+  beep(520, .08);
+  if (navigator.vibrate) navigator.vibrate(14);
+}
+$("btnClear").addEventListener("click", magResetDemo);
+document.addEventListener("keydown", function (e) {
+  if ($("settingsOverlay").classList.contains("open")) {
+    if (e.key === "Escape") closeSettings();
+    return;
+  }
+  if (!mag || mag.over || mag.busy || !humanTurn() || !mag.held) return;
+  if ($("setupOverlay").classList.contains("open")) return;
+  var step = 14 / Math.max(1, mag.bw), used = true;
+  if (e.key === "ArrowLeft") mag.held.x -= step;
+  else if (e.key === "ArrowRight") mag.held.x += step;
+  else if (e.key === "ArrowUp") mag.held.y -= step * mag.bw / Math.max(1, mag.bh);
+  else if (e.key === "ArrowDown") mag.held.y += step * mag.bw / Math.max(1, mag.bh);
+  else if (e.key === "q" || e.key === "Q") mag.held.angle -= Math.PI / 12;
+  else if (e.key === "e" || e.key === "E") mag.held.angle += Math.PI / 12;
+  else if (e.key === "Enter" && e.target === document.body) magResolve(mag.turn, mag.held);
+  else used = false;
+  if (used) {
+    magClampArena(mag.held); magRenderAll();
+    mag.dragging = true; magLoopStart();
+    clearTimeout(mag.kbTimer);
+    mag.kbTimer = setTimeout(function () {
+      if (mag) { mag.dragging = false; magLoopStart(); }
+    }, 380);
+    e.preventDefault();
+  }
+});
+function magBurst(x, y, size, color) {
+  var board = $("magBoard");
+  var ring = document.createElement("div");
+  ring.className = "mag-burst";
+  ring.style.left = x * mag.bw + "px"; ring.style.top = y * mag.bh + "px";
+  ring.style.width = size + "px"; ring.style.height = size + "px";
+  ring.style.marginLeft = -size / 2 + "px"; ring.style.marginTop = -size / 2 + "px";
+  if (color) {
+    ring.style.borderColor = color;
+    ring.style.boxShadow = "0 0 22px " + color + ", inset 0 0 16px " + color;
+  }
+  board.appendChild(ring);
+  setTimeout(function () { ring.remove(); }, 700);
+  for (var i = 0; i < 10; i++) {
+    var sp = document.createElement("span");
+    sp.className = "mag-spark";
+    var a = Math.random() * Math.PI * 2, r = 34 + Math.random() * 34;
+    sp.style.left = x * mag.bw + "px"; sp.style.top = y * mag.bh + "px";
+    sp.style.setProperty("--dx", Math.cos(a) * r + "px");
+    sp.style.setProperty("--dy", Math.sin(a) * r - 12 + "px");
+    if (color) sp.style.background = color;
+    board.appendChild(sp);
+    setTimeout(function (el) { el.remove(); }, 720, sp);
+  }
+}
+
+/* 放下一顆：整盤物理結算，直到靜止或異極接觸吸成一串 */
+function magResolve(who, piece) {
+  magUpdateClusters();
+  var probe = magProbe(piece);
+  var startClump = mag.placed.reduce(function (m, p) {
+    return Math.max(m, p.gone ? 1 : p.clusterSize || 1);
+  }, 1);
+  var willSnap = mag.placed.some(function (q) {
+    if (q === piece || q.gone) return false;
+    var pr = magPair(piece, q);
+    return pr.contact && pr.score > MAG_SNAP_THR;
+  });
+  if (humanTurn() && probe.overlap && !willSnap) {
+    beep(330, 0.12);
+    magStatus("太擠了，跟場上的磁石重疊，換個位置或轉個方向");
+    if (navigator.vibrate) navigator.vibrate(16);
+    return;
+  }
+  mag.busy = true; mag.moves++;
+  if (!mag.demo) mag.players[who].hand--;
+  if (mag.held === piece) mag.held = null;
+  if (mag.aiPiece === piece) mag.aiPiece = null;
+  mag.dragging = false; mag.aiApproach = false;
+  piece.owner = who;
+  piece.el.classList.remove("held");
+  piece.vx = (piece.vx || 0) * 0.35; piece.vy = (piece.vy || 0) * 0.35;
+  mag.placed.push(piece);
+  magRenderAll(); magSync();
+  beep(mag.players[who].isAI ? 660 : 880, 0.08);
+  var minScore = Infinity;
+  mag.placed.forEach(function (q) {
+    if (q !== piece) minScore = Math.min(minScore, magPair(piece, q).score);
+  });
+  mag.settle = {
+    who: who, piece: piece, t: 0, quiet: 0, phase: "settle",
+    cluster: null, clingT: 0, rounds: 0, startClump: startClump,
+    minScore: minScore, nearest: probe.nearest,
+    start: mag.placed.map(function (p) { return { p: p, x: p.x, y: p.y, a: p.angle }; })
+  };
+  magStatus("放下了——看整盤磁石怎麼反應……");
+  if (reduced) {
+    var guard = 0;
+    while (mag.settle && guard++ < 600) magSettleFrame(1 / 60, performance.now());
+  } else magLoopStart();
+}
+function magClusterFromLinks(links) {
+  var inCluster = [];
+  links.forEach(function (link) {
+    if (inCluster.indexOf(link[0]) < 0) inCluster.push(link[0]);
+    if (inCluster.indexOf(link[1]) < 0) inCluster.push(link[1]);
+  });
+  return inCluster.length >= 2 ? inCluster : null;
+}
+function magSettleFrame(dt, now) {
+  var st = mag.settle;
+  if (!st) return;
+  st.t += dt;
+  var links = [], sub = 4, i;
+  for (i = 0; i < sub; i++) links = links.concat(magStep(dt / sub));
+  magTremble(now);
+  magRenderAll();
+  if (!reduced) magDrawIron(dt);
+  if (st.phase === "settle") {
+    var cluster = magClusterFromLinks(links);
+    /* 探索模式盤上本來就黏著的舊串不算新吸住，只認包含剛放下這顆的串 */
+    if (cluster && mag.demo && st.piece && cluster.indexOf(st.piece) < 0) cluster = null;
+    if (cluster) {
+      st.phase = "cling"; st.cluster = cluster; st.clingT = 0;
+      var cx = 0, cy = 0;
+      cluster.forEach(function (p) { cx += p.x; cy += p.y; });
+      magBurst(cx / cluster.length, cy / cluster.length, mag.W * 1.1);
+      beep(1245, 0.1);
+      if (navigator.vibrate) navigator.vibrate(24);
+      magStatus(cluster.length >= 3
+        ? "連鎖吸住！一串 " + cluster.length + " 顆黏成一塊，磁場疊加加乘，旁邊的也被拉進來"
+        : "吸住了！異極相吸，貼上就成串，磁場開始疊加");
+    } else {
+      var wFac = mag.W / 72, maxSp = 0, maxVa = 0;
+      mag.placed.forEach(function (p) {
+        if (p.gone) return;
+        maxSp = Math.max(maxSp, Math.hypot(p.vx, p.vy));
+        maxVa = Math.max(maxVa, Math.abs(p.va));
+      });
+      if (maxSp < 9 * wFac && maxVa < 0.09) st.quiet += dt;
+      else st.quiet = 0;
+      if ((st.t > 0.55 && st.quiet > 0.3) || st.t > 2.6) {
+        mag.settle = null;
+        magSettleDone(st);
+        return;
+      }
+    }
+  } else { /* cling：整串黏著，旁邊被拉進來的也加入連鎖 */
+    st.clingT += dt;
+    links.forEach(function (link) {
+      var aIn = st.cluster.indexOf(link[0]) >= 0;
+      var bIn = st.cluster.indexOf(link[1]) >= 0;
+      if (aIn && !bIn) st.cluster.push(link[1]);
+      else if (bIn && !aIn) st.cluster.push(link[0]);
+    });
+    if (st.clingT >= 0.34) {
+      var who = st.who, taken = st.cluster.slice(), rounds = st.rounds;
+      mag.settle = null;
+      if (mag.demo) {
+        mag.placed.forEach(function (p) { p.vx = 0; p.vy = 0; p.va = 0; });
+        magUpdateClusters(); magRenderAll(); magDrawIron(0); magLoopStart();
+        magStatus(taken.length + " 顆吸成一塊，磁場疊加更強——再放一顆靠近試試");
+        mag.busy = false;
+        magNewHeld(); magSync();
+        return;
+      }
+      magSnapRitual(who, taken, function () {
+        var again = magAnyMoving() || mag.placed.some(function (p, i2) {
+          return mag.placed.slice(i2 + 1).some(function (q) {
+            if (Math.hypot((p.x - q.x) * mag.bw, (p.y - q.y) * mag.bh) > mag.W * 1.3) return false;
+            var pr = magPair(p, q);
+            return pr.contact && pr.score > MAG_SNAP_THR;
+          });
+        });
+        if (again && rounds < 3 && mag.placed.length >= 2) {
+          mag.settle = {
+            who: who, piece: null, t: 0, quiet: 0, phase: "settle",
+            cluster: null, clingT: 0, rounds: rounds + 1, startClump: 1,
+            minScore: 0, nearest: Infinity,
+            start: mag.placed.map(function (p) { return { p: p, x: p.x, y: p.y, a: p.angle }; })
+          };
+          magStatus("還有連鎖反應，磁石還在互相拉扯……");
+          if (reduced) {
+            var guard = 0;
+            while (mag.settle && guard++ < 600) magSettleFrame(1 / 60, performance.now());
+          } else magLoopStart();
+        } else magTimer(function () { magAfterTurn(who); }, 450);
+      });
+      return;
+    }
+  }
+  if (!reduced) magLoopStart();
+}
+/* 結算完成沒吸住：依實際位移／轉向回報發生了什麼，局面留下來 */
+function magSettleDone(st) {
+  var who = st.who, moved = 0, turned = 0, pieceMoved = 0;
+  st.start.forEach(function (s) {
+    if (mag.placed.indexOf(s.p) < 0) return;
+    var d = Math.hypot((s.p.x - s.x) * mag.bw, (s.p.y - s.y) * mag.bh);
+    var da = Math.abs(s.p.angle - s.a);
+    if (s.p === st.piece) pieceMoved = d;
+    else {
+      if (d > 7) moved++;
+      if (da > 0.13) turned++;
+    }
+  });
+  mag.placed.forEach(function (p) { p.vx = 0; p.vy = 0; p.va = 0; });
+  magUpdateClusters();
+  var clump = mag.placed.reduce(function (m, p) {
+    return Math.max(m, p.gone ? 1 : p.clusterSize || 1);
+  }, 1);
+  magRenderAll(); magDrawIron(0); magLoopStart();
+  if (moved >= 2) {
+    magStatus("連鎖反應！周圍 " + moved + " 顆磁石都被推擠移位了");
+    beep(740, 0.12);
+  } else if (clump >= 3 && clump > (st.startClump || 1)) {
+    magStatus(clump + " 顆磁石貼成一塊，磁場疊加加乘，下一手靠近要小心");
+    beep(660, 0.1);
+  } else if (st.minScore < -0.1 && (moved >= 1 || pieceMoved > 9)) {
+    magStatus("同極相斥，彼此被推開了");
+    if (st.piece) magBurst(st.piece.x, st.piece.y, mag.W * 0.9, "rgba(125,211,252,.9)");
+    beep(520, 0.1);
+  } else if (turned >= 1) {
+    magStatus("磁力把磁石扭轉了方向——磁極在找異極對齊");
+    beep(660, 0.1);
+  } else if (moved >= 1 || pieceMoved > 9) {
+    magStatus("磁石互相拉扯後穩住了，沒有吸住");
+    beep(660, 0.1);
+  } else {
+    magStatus(mag.demo ? "放好了，觀察鐵粉怎麼排列"
+      : mag.players[who].isAI ? "AI 放好了" : "放好了，安全！");
+    if (st.piece && st.nearest < mag.W * 1.5)
+      magBurst(st.piece.x, st.piece.y, mag.W * 0.7, "rgba(203,213,225,.55)");
+  }
+  if (mag.demo) {
+    mag.busy = false;
+    magNewHeld(); magSync();
+  } else {
+    magTimer(function () { magAfterTurn(who); }, 900);
+  }
+}
+/* 吸走儀式：整串收束 → 光環火花 → 飛回放的人那一側 */
+function magSnapRitual(who, taken, done) {
+  magStatus(mag.players[who].name + " 的磁石被吸走了 " + taken.length + " 顆，全部回到手上！");
+  beep(392, 0.18);
+  var cx = 0, cy = 0;
+  taken.forEach(function (p) { cx += p.x; cy += p.y; });
+  cx /= taken.length; cy /= taken.length;
+  var starts = taken.map(function (p, i) {
+    var a = i * 2.39996, r = i === 0 ? 0 : mag.W * 0.30;
+    return { p: p, sx: p.x, sy: p.y, sa: p.angle,
+             tx: cx + Math.cos(a) * r / mag.bw,
+             ty: cy + Math.sin(a) * r / mag.bh,
+             ta: p.angle + (i % 2 ? 0.55 : -0.55) };
+  });
+  magAnimate(400, function (t) {
+    var e = easeInQuad(t);
+    starts.forEach(function (s) {
+      s.p.x = s.sx + (s.tx - s.sx) * e;
+      s.p.y = s.sy + (s.ty - s.sy) * e;
+      s.p.angle = s.sa + (s.ta - s.sa) * e;
+      s.p.animScale = 1 - 0.05 * e;
+      magRenderPiece(s.p);
+    });
+  }, function () {
+    magBurst(cx, cy, mag.W * 1.25);
+    beep(1568, 0.1); beep(2093, 0.14);
+    if (navigator.vibrate) navigator.vibrate(28);
+    magTimer(function () {
+      var homes = [[0.93, -0.07], [0.07, -0.07], [0.93, 1.07], [0.07, 1.07]];
+      var home = homes[who % homes.length];
+      var from = taken.map(function (p, i) {
+        p.gone = true;
+        p.el.classList.add("vanishing");
+        return { p: p, sx: p.x, sy: p.y, sa: p.angle,
+                 tx: home[0] + (i % 3 - 1) * 0.035,
+                 ty: home[1] + (home[1] < 0.5 ? -1 : 1) * Math.floor(i / 3) * 0.04 };
+      });
+      magAnimate(660, function (t) {
+        var e = easeInOut(t);
+        from.forEach(function (s) {
+          s.p.x = s.sx + (s.tx - s.sx) * e;
+          s.p.y = s.sy + (s.ty - s.sy) * e - Math.sin(t * Math.PI) * 0.05;
+          s.p.angle = s.sa + e * 2.3;
+          s.p.animScale = 0.95 - 0.73 * e;
+          s.p.opacity = 1 - e;
+          magRenderPiece(s.p);
+        });
+      }, function () {
+        taken.forEach(function (p) {
+          p.el.remove();
+          var idx = mag.placed.indexOf(p);
+          if (idx >= 0) mag.placed.splice(idx, 1);
+        });
+        mag.players[who].hand += taken.length;
+        magSync();
+        magLoopStart();
+        if (done) done();
+        else magAfterTurn(who);
+      });
+    }, 170);
+  });
+}
+function magAfterTurn(who) {
+  if (!mag || mag.demo) return;
+  mag.busy = false; magSync();
+  if (mag.players[who].hand <= 0) { finishMagnet(who); return; }
+  if (mag.moves >= 45 * mag.players.length) {
+    var minHand = Math.min.apply(null, mag.players.map(function (p) { return p.hand; }));
+    var leaders = mag.players.filter(function (p) { return p.hand === minHand; });
+    finishMagnet(leaders.length === 1 ? mag.players.indexOf(leaders[0]) : -1);
+    return;
+  }
+  mag.turn = (who + 1) % mag.players.length;
+  magSync();
+  if (curPlayer().isAI) {
+    magStatus("磁力 AI 思考落點中……");
+    magTimer(magAiTurn, 780);
+  } else {
+    magNewHeld(); magSync();
+    magStatus("換" + curPlayer().name + "了：拖曳移動、繞圈旋轉，看鐵粉與顫動判斷磁極");
+  }
+}
+function magRandomSpot(piece) {
+  for (var t = 0; t < 8; t++) {
+    var a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 0.42;
+    var spot = { x: 0.5 + Math.cos(a) * r, y: 0.5 + Math.sin(a) * r,
+                 angle: Math.random() * Math.PI * 2,
+                 strength: piece.strength, field: piece.field, scale: piece.scale };
+    var overlap = mag.placed.some(function (q) {
+      var pr = magPair(spot, q);
+      return pr.centerDist < pr.overlapD;
+    });
+    if (!overlap || t === 7) return spot;
+  }
+}
+/* AI 落點思考：取樣＋多角度評估，避開會吸住的落點、高手會卡位 */
+function magAiSpot(piece) {
+  magUpdateClusters();
+  var skill = cfg.diff;
+  if (skill === 1 && Math.random() < 0.5) return magRandomSpot(piece);
+  if (skill === 2 && Math.random() < 0.1) return magRandomSpot(piece);
+  var samples = skill === 3 ? 110 : skill === 2 ? 55 : 22;
+  var angleSteps = skill === 3 ? 12 : skill === 2 ? 8 : 6;
+  var noise = skill === 3 ? 0.12 : skill === 2 ? 0.85 : 2.2;
+  var trap = skill === 3 ? 0.85 : skill === 2 ? 0.35 : 0;
+  var best = null, bestScore = -Infinity;
+  for (var i = 0; i < samples; i++) {
+    var a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 0.435;
+    var x = 0.5 + Math.cos(a) * r, y = 0.5 + Math.sin(a) * r;
+    for (var k = 0; k < angleSteps; k++) {
+      var cand = { x: x, y: y, angle: k * Math.PI * 2 / angleSteps,
+                   strength: piece.strength, field: piece.field, scale: piece.scale };
+      var score = (Math.random() * 2 - 1) * noise, valid = true, nearest = Infinity;
+      for (var j = 0; j < mag.placed.length; j++) {
+        var pr = magPair(cand, mag.placed[j]);
+        if (pr.centerDist < pr.overlapD) { valid = false; break; }
+        nearest = Math.min(nearest, pr.centerDist);
+        if ((pr.contact || pr.minOpp < pr.snapD) && pr.score > MAG_SNAP_THR) score -= 600;
+        if (pr.score < -0.16) score -= (-pr.score - 0.16) * 1.6;
+        score += Math.min(pr.minOpp, mag.W * 1.7) * 0.03 - Math.max(0, pr.score) * 2.4;
+        if (pr.centerDist > mag.W * 1.15 && pr.centerDist < mag.W * 1.95) score += trap;
+      }
+      if (!valid) continue;
+      if (skill === 3 && nearest > mag.W * 2.6 && mag.placed.length) score -= 0.5;
+      if (score > bestScore) { bestScore = score; best = cand; }
+    }
+  }
+  return best || magRandomSpot(piece);
+}
+function magAiTurn() {
+  if (!mag || mag.over || mag.demo) return;
+  var piece = magMakePiece(mag.turn, 0.5, 0.1, 0);
+  mag.aiPiece = piece;
+  var spot = magAiSpot(piece);
+  var sx = piece.x, sy = piece.y, sa = spot.angle - 0.9;
+  piece.angle = sa;
+  magRenderPiece(piece);
+  mag.aiApproach = true;
+  magLoopStart();
+  var lastT = performance.now(), lastX = piece.x * mag.bw, lastY = piece.y * mag.bh;
+  magAnimate(720, function (t) {
+    var e = easeInOut(t);
+    piece.x = sx + (spot.x - sx) * e;
+    piece.y = sy + (spot.y - sy) * e;
+    piece.angle = sa + 0.9 * e;
+    var now = performance.now(), dt = Math.max(8, now - lastT) / 1000;
+    piece.vx = (piece.x * mag.bw - lastX) / dt;
+    piece.vy = (piece.y * mag.bh - lastY) / dt;
+    lastT = now; lastX = piece.x * mag.bw; lastY = piece.y * mag.bh;
+    magRenderAll();
+  }, function () {
+    piece.angle = spot.angle;
+    mag.aiApproach = false;
+    magResolve(mag.turn, piece);
+  });
+}
+function finishMagnet(winner) {
+  mag.over = true; mag.busy = false;
+  mag.settle = null; mag.dragging = false; mag.aiApproach = false;
+  if (mag.held) { mag.held.el.remove(); mag.held = null; }
+  if (mag.aiPiece) { mag.aiPiece.el.remove(); mag.aiPiece = null; }
+  magSync(); magLoopStart();
+  var line = winner < 0 ? "平手！手上磁石一樣多"
+    : mag.players[winner].name + " 先放完磁石，獲勝！";
+  magStatus(line);
+  beep(winner < 0 ? 1047 : 1568, 0.16);
+  if (navigator.vibrate) navigator.vibrate([30, 60, 30]);
+  $("resultTitle").textContent = winner < 0 ? "平手" : mag.players[winner].name + " 獲勝";
+  $("resultSub").textContent = "共放了 " + mag.moves + " 顆磁石";
+  var ranked = mag.players.map(function (p, idx) { return { p: p, idx: idx }; })
+    .sort(function (a, b) { return a.p.hand - b.p.hand; });
+  $("rankList").innerHTML = ranked.map(function (r, i) {
+    return '<div class="rank-row' + (i === 0 && winner >= 0 ? " first" : "") + '">' +
+      '<span class="dot" style="background:' + r.p.color + '"></span>' +
+      "<span>第 " + (i + 1) + " 名・" + r.p.name + "</span>" +
+      '<span class="rest">剩 ' + r.p.hand + " 顆</span></div>";
+  }).join("");
+  magTimer(function () { $("resultOverlay").classList.add("open"); }, 650);
+}
+</script>
+<script>
+/* GitHub Pages（J-Magnet）離線 PWA：只有在 github.io 才掛 manifest
+   並註冊 service worker。Muse 環境沒有這些檔案，完全不載入、不註冊，
+   避免 404 與主控台錯誤，遊戲行為與版面不受影響。 */
+(function () {
+  if (!window.location.hostname.endsWith("github.io")) return;
+  var manifest = document.createElement("link");
+  manifest.rel = "manifest";
+  manifest.href = "manifest.webmanifest";
+  document.head.appendChild(manifest);
+  var touchIcon = document.createElement("link");
+  touchIcon.rel = "apple-touch-icon";
+  touchIcon.href = "icon.svg";
+  document.head.appendChild(touchIcon);
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(function () { /* 離線功能失敗不影響遊戲 */ });
+  }
+})();
+</script>
+</body>
+</html>
