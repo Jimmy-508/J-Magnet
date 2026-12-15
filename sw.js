@@ -3,7 +3,7 @@
    策略：同源 GET stale-while-revalidate —— 先回快取（離線可開、開啟快），
    背景再抓新版更新快取，下次開啟就是新版（線上自動更新）。
    改版時把 CACHE 版本號 +1，activate 會清掉舊 cache。 */
-var CACHE = "j-magnet-v2";
+var CACHE = "j-magnet-v3";
 var CORE = [
   "./",
   "./index.html",

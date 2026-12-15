@@ -403,9 +403,9 @@
   .seg .pdots i { width: 8px; height: 8px; border-radius: 50%; display: block;
     border: 1px solid rgba(255,255,255,.7); }
   .seg button:disabled { opacity: .3; pointer-events: none; }
-  #segCount button, #segDiff button { height: 56px; }
-  #diffWrap { transition: opacity .25s; }
-  #diffWrap.off { opacity: .32; pointer-events: none; }
+  #segCount button, #segDiff button, #segRule button { height: 56px; }
+  #diffWrap, #ruleWrap { transition: opacity .25s; }
+  #diffWrap.off, #ruleWrap.off { opacity: .32; pointer-events: none; }
   .seg button.sel {
     border-color: var(--accent); color: var(--ink); background: var(--glass2);
     box-shadow: 0 0 0 1px var(--accent);
@@ -479,7 +479,7 @@
     .mode-card b { font-size: 17px; }
     #opts { height: 138px; margin-top: 10px; }
     .demo-art { height: 126px; }
-    #segCount button, #segDiff button { height: 48px; }
+    #segCount button, #segDiff button, #segRule button { height: 48px; }
     #btnStart, .big-btn { min-height: 50px; margin-top: 12px; }
     .set-row { min-height: 46px; }
     .sec-label { margin: 12px 0 6px; }
@@ -493,6 +493,8 @@
   .rank-row .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; border: 1.5px solid rgba(255,255,255,.8); }
   .rank-row .rest { margin-left: auto; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
   .rank-row.first { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .rank-row.loser { border-color: #fb7185; box-shadow: 0 0 0 1px #fb7185; }
+  .tray.escaped { opacity: .55; }
   .btn-row { display: flex; gap: 10px; }
   .btn-row .big-btn { flex: 1.4; }
   .btn-row .side-btn { flex: 1; margin-top: 18px; min-height: 60px; border-radius: 18px; }
@@ -543,6 +545,12 @@
             <button data-diff="1">AI・簡單</button>
             <button data-diff="2" class="sel">AI・普通</button>
             <button data-diff="3">AI・高手</button>
+          </div>
+        </div>
+        <div id="ruleWrap" class="hidden">
+          <div class="seg" id="segRule">
+            <button data-death="0" class="sel">一般模式<small>先放完者贏</small></button>
+            <button data-death="1">死鬥模式<small>最後放完者最輸</small></button>
           </div>
         </div>
         <p id="setupInfo"></p>
@@ -683,7 +691,9 @@ function beep(freq, dur) {
 }
 
 /* ---------- 主選單與設定狀態 ---------- */
-var cfg = { mode: "battle", count: 2, diff: 2 };
+var cfg = { mode: "battle", count: 2, diff: 2, death: false };
+/* 死鬥只在 3、4 人對戰生效：放完手上磁石即脫身，最後剩下的最輸 */
+function deathActive() { return cfg.mode === "battle" && cfg.count >= 3 && cfg.death; }
 /* 設定（齒輪）：磁極、音效、磁力線、鐵粉密集度、顯示模式、主題配色。
    主題與顯示模式與 J-Pet 同一套；磁力線只在探索模式生效，
    對戰時畫出來等於直接標出磁極，會破壞判斷玩法。 */
@@ -723,11 +733,18 @@ function syncSetup() {
   Array.prototype.forEach.call($("segDiff").children, function (btn) {
     btn.classList.toggle("sel", +btn.dataset.diff === cfg.diff);
   });
-  /* AI 難度列永遠佔位，非 1 人時只是變淡停用，按人數不跳 */
-  $("diffWrap").classList.toggle("off", cfg.count !== 1);
+  /* 第二列同高互換：1 人＝AI 難度，2 人以上＝一般/死鬥（2 人停用），按人數不跳 */
+  $("diffWrap").classList.toggle("hidden", cfg.count !== 1);
+  $("ruleWrap").classList.toggle("hidden", cfg.count === 1);
+  $("ruleWrap").classList.toggle("off", cfg.count < 3);
+  Array.prototype.forEach.call($("segRule").children, function (btn) {
+    btn.classList.toggle("sel", (btn.dataset.death === "1") === cfg.death);
+  });
   $("setupInfo").textContent = cfg.count === 1
     ? "你對 AI・每人 " + stonesEach(2) + " 顆・先放完者贏"
-    : cfg.count + " 人輪流・每人 " + stonesEach(cfg.count) + " 顆・先放完者贏";
+    : deathActive()
+      ? cfg.count + " 人死鬥・每人 " + stonesEach(cfg.count) + " 顆・放完脫身，最後剩下的最輸"
+      : cfg.count + " 人輪流・每人 " + stonesEach(cfg.count) + " 顆・先放完者贏";
 }
 function applyAppearance() {
   var eff = prefs.modePref === "system" ? (lightMq.matches ? "light" : "dark")
@@ -795,6 +812,10 @@ $("segDiff").addEventListener("click", function (e) {
   var btn = e.target.closest("button"); if (!btn) return;
   cfg.diff = +btn.dataset.diff; syncSetup(); beep(880, .06);
 });
+$("segRule").addEventListener("click", function (e) {
+  var btn = e.target.closest("button"); if (!btn || cfg.count < 3) return;
+  cfg.death = btn.dataset.death === "1"; syncSetup(); beep(cfg.death ? 520 : 880, .06);
+});
 $("btnStart").addEventListener("click", function () {
   $("setupOverlay").classList.remove("open");
   startGame();
@@ -861,7 +882,8 @@ syncSettings();
    方向顫動提示，但絕不滑移或黏住；吸斥位移只在放下後結算。
    吸成一塊有磁場加乘：貼在一起的磁石每顆有效磁力與磁場範圍隨塊大小
    疊加放大，越吸越強。對戰：異極吸到接觸黏成一串，整串飛回放的人
-   手上；先放完手上磁石的人贏。探索：吸住不收回，自由觀察。 */
+   手上；先放完手上磁石的人贏。死鬥（3、4 人）：放完脫身，
+   最後剩下的最輸。探索：吸住不收回，自由觀察。 */
 var MAG_SNAP_THR = 0.08;
 var MAG_OVERLAP_D = 0.55;
 var MAG_POLE_OFF = 0.30;
@@ -1005,7 +1027,8 @@ function startGame() {
       players.push({ name: TEAMS[i].name, color: TEAMS[i].color, fg: TEAMS[i].fg,
                      hand: stonesEach(cfg.count), isAI: false });
   }
-  mag = { demo: demo, players: players, placed: [],
+  players.forEach(function (p) { p.escaped = false; });
+  mag = { demo: demo, death: deathActive(), escapedOrder: [], players: players, placed: [],
           turn: demo ? 0 : Math.floor(Math.random() * players.length),
           busy: false, over: false, moves: 0, held: null, aiPiece: null, uid: 0,
           bw: 0, bh: 0, W: 72, dragging: false, aiApproach: false, settle: null };
@@ -1020,6 +1043,7 @@ function startGame() {
   magSync();
   if (demo) magStatus("探索模式：放磁石，觀察鐵粉與吸斥");
   else if (curPlayer().isAI) magStatus("磁力 AI 先手，看它怎麼放……");
+  else if (mag.death) magStatus("死鬥模式：" + curPlayer().name + " 先手，放完手上磁石就脫身，最後剩下的最輸");
   else magStatus(curPlayer().name + " 先手：拖曳磁石、繞圈旋轉，看鐵粉與顫動判斷磁極");
   requestAnimationFrame(magLayout);
   if (!demo && curPlayer().isAI) magTimer(magAiTurn, 1050);
@@ -1124,13 +1148,14 @@ function magSync() {
     var tray = $("tray" + idx);
     if (!tray) return;
     tray.classList.toggle("turn", !mag.over && mag.turn === idx);
+    tray.classList.toggle("escaped", !!pl.escaped);
     if (!mag.demo) {
       var dots = tray.querySelector(".dots").children;
       /* 吸回的磁石可能超過起始數：圓點不足就補上 */
       while (dots.length < pl.hand) tray.querySelector(".dots").appendChild(document.createElement("i"));
       for (var i = 0; i < dots.length; i++)
         dots[i].classList.toggle("gone", i >= pl.hand);
-      tray.querySelector(".count").textContent = "×" + pl.hand;
+      tray.querySelector(".count").textContent = pl.escaped ? "脫身" : "×" + pl.hand;
     }
   });
   $("btnPlace").disabled = mag.over || mag.busy || !humanTurn() || !mag.held;
@@ -2127,21 +2152,41 @@ function magSnapRitual(who, taken, done) {
 function magAfterTurn(who) {
   if (!mag || mag.demo) return;
   mag.busy = false; magSync();
-  if (mag.players[who].hand <= 0) { finishMagnet(who); return; }
-  if (mag.moves >= 45 * mag.players.length) {
+  var note = "";
+  if (mag.death) {
+    /* 死鬥：放完即脫身（被吸回手上就不算），只剩一人還有磁石＝最輸 */
+    if (mag.players[who].hand <= 0 && !mag.players[who].escaped) {
+      mag.players[who].escaped = true;
+      mag.escapedOrder.push(who);
+      note = mag.players[who].name + " 脫身！";
+      beep(1568, 0.14);
+      var alive = mag.players.filter(function (p) { return !p.escaped; });
+      if (alive.length === 1) { finishDeath(mag.players.indexOf(alive[0])); return; }
+    }
+    if (mag.moves >= 45 * mag.players.length) {
+      var rest = mag.players.filter(function (p) { return !p.escaped; });
+      var maxHand = Math.max.apply(null, rest.map(function (p) { return p.hand; }));
+      var losers = rest.filter(function (p) { return p.hand === maxHand; });
+      finishDeath(losers.length === 1 ? mag.players.indexOf(losers[0]) : -1);
+      return;
+    }
+  } else if (mag.players[who].hand <= 0) { finishMagnet(who); return; }
+  else if (mag.moves >= 45 * mag.players.length) {
     var minHand = Math.min.apply(null, mag.players.map(function (p) { return p.hand; }));
     var leaders = mag.players.filter(function (p) { return p.hand === minHand; });
     finishMagnet(leaders.length === 1 ? mag.players.indexOf(leaders[0]) : -1);
     return;
   }
-  mag.turn = (who + 1) % mag.players.length;
+  mag.turn = who;
+  do { mag.turn = (mag.turn + 1) % mag.players.length; }
+  while (mag.players[mag.turn].escaped);
   magSync();
   if (curPlayer().isAI) {
-    magStatus("磁力 AI 思考落點中……");
+    magStatus(note + "磁力 AI 思考落點中……");
     magTimer(magAiTurn, 780);
   } else {
     magNewHeld(); magSync();
-    magStatus("換" + curPlayer().name + "了：拖曳移動、繞圈旋轉，看鐵粉與顫動判斷磁極");
+    magStatus(note + "換" + curPlayer().name + "了：拖曳移動、繞圈旋轉，看鐵粉與顫動判斷磁極");
   }
 }
 function magRandomSpot(piece) {
@@ -2239,6 +2284,43 @@ function finishMagnet(winner) {
       "<span>第 " + (i + 1) + " 名・" + r.p.name + "</span>" +
       '<span class="rest">剩 ' + r.p.hand + " 顆</span></div>";
   }).join("");
+  magTimer(function () { $("resultOverlay").classList.add("open"); }, 650);
+}
+/* 死鬥結算：排名依脫身順序，最後剩下的標明最輸 */
+function finishDeath(loser) {
+  mag.over = true; mag.busy = false;
+  mag.settle = null; mag.dragging = false; mag.aiApproach = false;
+  if (mag.held) { mag.held.el.remove(); mag.held = null; }
+  if (mag.aiPiece) { mag.aiPiece.el.remove(); mag.aiPiece = null; }
+  magSync(); magLoopStart();
+  var line = loser < 0 ? "並列最輸！手上磁石一樣多"
+    : mag.players[loser].name + " 最後還剩 " + mag.players[loser].hand + " 顆，最輸！";
+  magStatus(line);
+  beep(loser < 0 ? 1047 : 392, 0.18);
+  if (navigator.vibrate) navigator.vibrate([30, 60, 30]);
+  $("resultTitle").textContent = loser < 0 ? "並列最輸" : mag.players[loser].name + " 最輸";
+  $("resultSub").textContent = "死鬥模式・共放了 " + mag.moves + " 顆磁石";
+  var rest = mag.players.map(function (p, idx) { return { p: p, idx: idx }; })
+    .filter(function (r) { return !r.p.escaped; })
+    .sort(function (a, b) { return a.p.hand - b.p.hand; });
+  var maxHand = rest.length ? rest[rest.length - 1].p.hand : 0;
+  var rows = mag.escapedOrder.map(function (idx, i) {
+    var p = mag.players[idx];
+    return '<div class="rank-row' + (i === 0 ? " first" : "") + '">' +
+      '<span class="dot" style="background:' + p.color + '"></span>' +
+      "<span>第 " + (i + 1) + " 名・" + p.name + "</span>" +
+      '<span class="rest">已脫身</span></div>';
+  });
+  rest.forEach(function (r, i) {
+    var isLoser = r.p.hand === maxHand;
+    var rank = mag.escapedOrder.length + i + 1;
+    rows.push('<div class="rank-row' + (isLoser ? " loser" : "") + '">' +
+      '<span class="dot" style="background:' + r.p.color + '"></span>' +
+      "<span>" + (isLoser ? (loser < 0 ? "並列最輸" : "最輸") : "第 " + rank + " 名") +
+      "・" + r.p.name + "</span>" +
+      '<span class="rest">剩 ' + r.p.hand + " 顆</span></div>");
+  });
+  $("rankList").innerHTML = rows.join("");
   magTimer(function () { $("resultOverlay").classList.add("open"); }, 650);
 }
 </script>
