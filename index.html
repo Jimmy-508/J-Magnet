@@ -404,11 +404,13 @@
     border: 1px solid rgba(255,255,255,.7); }
   .seg button:disabled { opacity: .3; pointer-events: none; }
   #segCount button, #segDiff button, #segRule button { height: 56px; }
-  #diffWrap, #ruleWrap { transition: opacity .25s; }
-  #diffWrap.off, #ruleWrap.off { opacity: .32; pointer-events: none; }
+  #ruleWrap { transition: opacity .25s; }
+  /* 只有一般/死鬥列在 2 人時停用；AI 難度列在 1 人時必須可點，永遠不加 off */
+  #ruleWrap.off { opacity: .32; pointer-events: none; }
   .seg button.sel {
-    border-color: var(--accent); color: var(--ink); background: var(--glass2);
-    box-shadow: 0 0 0 1px var(--accent);
+    border-color: var(--accent); color: var(--ink);
+    background: color-mix(in srgb, var(--accent) 20%, var(--glass2));
+    box-shadow: 0 0 0 1.5px var(--accent), inset 0 1px 0 rgba(255,255,255,.35);
   }
   .seg button.sel small { color: var(--ink-soft); }
   #setupInfo { margin: 0; height: 20px; line-height: 20px; text-align: center; font-size: 13.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; }
@@ -540,7 +542,7 @@
           <button data-count="3">3 人<span class="pdots"><i style="background:#f59e0b"></i><i style="background:#8b5cf6"></i><i style="background:#06b6d4"></i></span></button>
           <button data-count="4">4 人<span class="pdots"><i style="background:#f59e0b"></i><i style="background:#8b5cf6"></i><i style="background:#06b6d4"></i><i style="background:#ec4899"></i></span></button>
         </div>
-        <div id="diffWrap" class="off">
+        <div id="diffWrap" class="hidden">
           <div class="seg" id="segDiff">
             <button data-diff="1">AI・簡單</button>
             <button data-diff="2" class="sel">AI・普通</button>
@@ -728,20 +730,28 @@ function syncSetup() {
   $("battleOpts").classList.toggle("hidden", cfg.mode !== "battle");
   $("demoOpts").classList.toggle("hidden", cfg.mode !== "demo");
   Array.prototype.forEach.call($("segCount").children, function (btn) {
-    btn.classList.toggle("sel", +btn.dataset.count === cfg.count);
+    var on = +btn.dataset.count === cfg.count;
+    btn.classList.toggle("sel", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
   });
   Array.prototype.forEach.call($("segDiff").children, function (btn) {
-    btn.classList.toggle("sel", +btn.dataset.diff === cfg.diff);
+    var on = +btn.dataset.diff === cfg.diff;
+    btn.classList.toggle("sel", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
   });
-  /* 第二列同高互換：1 人＝AI 難度，2 人以上＝一般/死鬥（2 人停用），按人數不跳 */
+  /* 第二列同高互換：1 人＝AI 難度，2 人以上＝一般/死鬥（2 人停用），按人數不跳。
+     AI 難度列只用 hidden 互換，絕不加 off——off 會讓它半透明且點不到。 */
+  $("diffWrap").classList.remove("off");
   $("diffWrap").classList.toggle("hidden", cfg.count !== 1);
   $("ruleWrap").classList.toggle("hidden", cfg.count === 1);
   $("ruleWrap").classList.toggle("off", cfg.count < 3);
   Array.prototype.forEach.call($("segRule").children, function (btn) {
-    btn.classList.toggle("sel", (btn.dataset.death === "1") === cfg.death);
+    var on = (btn.dataset.death === "1") === cfg.death;
+    btn.classList.toggle("sel", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
   });
   $("setupInfo").textContent = cfg.count === 1
-    ? "你對 AI・每人 " + stonesEach(2) + " 顆・先放完者贏"
+    ? "你對 AI（" + ["", "簡單", "普通", "高手"][cfg.diff] + "）・每人 " + stonesEach(2) + " 顆・先放完者贏"
     : deathActive()
       ? cfg.count + " 人死鬥・每人 " + stonesEach(cfg.count) + " 顆・放完脫身，最後剩下的最輸"
       : cfg.count + " 人輪流・每人 " + stonesEach(cfg.count) + " 顆・先放完者贏";
