@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="theme-color" content="#1a0b3d" />
+<meta name="theme-color" content="#082418" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a0b3d'/%3E%3Cpath d='M18 8v24a14 14 0 0 0 28 0V8H36v24a4 4 0 0 1-8 0V8Z' fill='%238b5cf6'/%3E%3Cpath d='M18 8h10v11H18z' fill='%23f0abfc'/%3E%3Cpath d='M36 8h10v11H36z' fill='%2367e8f9'/%3E%3C/svg%3E" />
 <title>磁力對決教具</title>
 <script>
-  /* 首繪前先定主題與顯示模式，避免閃一下錯誤配色（預設伊瑟紫＋跟隨系統） */
-  document.documentElement.dataset.theme = "aether";
+  /* 首繪前先定主題與顯示模式，避免閃一下錯誤配色（預設經典綠＋跟隨系統） */
+  document.documentElement.dataset.theme = "classic";
   document.documentElement.dataset.mode =
     window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
 </script>
@@ -18,7 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  /* 主題配色與顯示模式與 J-Pet 同一套：10 套主題 x 深/淺，預設伊瑟紫 */
+  /* 主題配色與顯示模式與 J-Pet 同一套：10 套主題 x 深/淺，預設經典綠 */
   :root {
     --glass: color-mix(in srgb, var(--accent) 9%, transparent);
     --glass2: color-mix(in srgb, var(--accent) 16%, transparent);
@@ -698,7 +698,7 @@ function deathActive() { return cfg.mode === "battle" && cfg.count >= 3 && cfg.d
    主題與顯示模式與 J-Pet 同一套；磁力線只在探索模式生效，
    對戰時畫出來等於直接標出磁極，會破壞判斷玩法。 */
 var prefs = { poles: false, fieldLines: false, density: 1,
-              modePref: "system", theme: "aether" };
+              modePref: "system", theme: "classic" };
 var DENSITY_F = [0.62, 1, 1.5, 2.1]; /* density -1＝無：完全不畫鐵粉 */
 var THEMES = [
   ["classic", "經典綠", ["#0e7a5f", "#0a5c46", "#d7f0e4", "#f4faf7"]],
